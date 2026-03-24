@@ -1,0 +1,136 @@
+"use client"; 
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Loader2, User, Lock, Eye, EyeOff } from "lucide-react"; 
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+export default function HastaGiris() {
+  const router = useRouter(); 
+  const [tc, setTc] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); 
+
+  const handleSubmit = async () => {
+    setError("");
+    if (!/^\d{11}$/.test(tc)) {
+      setError("T.C. Kimlik No 11 haneli olmalıdır.");
+      return;
+    }
+
+    if (!password) {
+      setError("Şifre boş olamaz.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch('/api/auth/login-patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tc, password }), 
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Giriş başarısız.');
+      }
+      localStorage.setItem('user', JSON.stringify(data.user)); 
+      router.push("/hasta/hasta-sayfasi"); 
+
+    } catch (err: any) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card className="w-full max-w-[90vw] flex flex-col md:flex-row gap-x-8 overflow-hidden shadow-xl  h-[calc(100vh-100px)] rounded-xl p-10">
+      <div className="w-full md:w-130 relative h-64 md:h-full">
+        <Image
+          src="/images/login-image.png"
+          alt="Hasta Login"
+          fill
+          className="object-cover"
+        />
+      </div>
+      <div className="w-full md:w-1/2 flex flex-col justify-center">
+        <CardHeader className="mb-6 text-center">
+          <CardTitle className="text-2xl md:text-3xl  text-[#5acad0] font-bold">
+            HASTA GİRİŞİ
+          </CardTitle>
+          <CardDescription className="italic font-medium">
+            Sisteme giriş yapmak için bilgilerinizi giriniz
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-5 p-0">
+          <div className="relative group">
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#5acad0] transition-colors" size={20} />
+            <Input
+              name="tc"
+              placeholder="T.C. Kimlik No"
+              maxLength={11}
+              value={tc}
+              onChange={(e) => setTc(e.target.value.replace(/\D/g, ""))}
+              className="h-12 rounded-xl pl-10 focus-visible:ring-[#5acad0]"
+            />
+          </div>
+
+          <div className="relative group">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#5acad0] transition-colors" size={20} />
+            <Input
+              type={showPassword ? "text" : "password"}
+              placeholder="Şifre"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-12 rounded-xl pl-10 pr-10 focus-visible:ring-[#5acad0]"
+            />
+            <button 
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#5acad0] transition-colors"
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          {error && (
+            <p className="p-4 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 font-bold italic animate-shake">
+              {error}
+            </p>
+          )}
+        </CardContent>
+
+        <CardFooter className="flex flex-col gap-4 mt-8 p-0">
+          <Button 
+            className="w-full h-12 bg-[#5acad0] hover:bg-[#48b0b6] shadow-lg shadow-[#5acad0]/20 transition-all rounded-xl font-bold text-base" 
+            onClick={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? (
+              <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Giriş Yapılıyor...</>
+            ) : (
+              "Giriş Yap"
+            )}
+          </Button>
+
+          <div className="flex items-center justify-center gap-x-8 w-full text-sm text-gray-500 font-medium italic">
+            <Link href="/auth/hasta-sifre-unuttum" className="hover:underline text-[#5acad0] font-bold">
+              Şifremi Unuttum
+            </Link>
+            <Link href="/auth/hasta-kayit" className="hover:underline text-[#5acad0] font-bold">
+              Yeni Hesap
+            </Link>
+          </div>
+        </CardFooter>
+      </div>
+    </Card>
+  );
+}

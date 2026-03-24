@@ -1,101 +1,109 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+@theme {
+  /* هنا نربط أسماء الكلاسات (مثل bg-primary) مع الألوان تبعك */
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
   --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
 }
 
 :root {
-  /* 🌞 الوضع الفاتح (Light Mode) - نظيف وأبيض */
-  --background: #f8fafc; /* Slate-50: رمادي فاتح جداً مائل للأبيض */
-  --foreground: #0f172a; /* Slate-900: نص غامق وواضح */
+  /* 💎 ألوانك المميزة (السماوي والأبيض) */
+  --background: #f8fafc; /* رمادي فاتح جداً */
+  --foreground: #0f172a; /* كحلي غامق */
 
-  --card: #ffffff; /* بطاقات بيضاء */
+  --card: #ffffff;
   --card-foreground: #0f172a;
 
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
-  /* 💎 اللون الأساسي (سماوي فخم) */
-  --primary: #5acad0; 
-  --primary-foreground: #ffffff; /* النص فوق الزر يكون أبيض */
+  --primary: #5acad0; /* التركواز الخاص بك */
+  --primary-foreground: #ffffff;
 
-  --secondary: #f1f5f9; /* Slate-100 */
+  --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
 
-  --muted: #f1f5f9; /* Slate-100 */
-  --muted-foreground: #64748b; /* Slate-500: لون النصوص الثانوية */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
 
   --accent: #f1f5f9;
   --accent-foreground: #0f172a;
 
-  --destructive: #ef4444; /* أحمر للأخطاء */
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  --border: #e2e8f0; /* Slate-200: حدود ناعمة */
+  --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #5acad0; /* حلقة التركيز بنفس اللون الأساسي */
+  --ring: #5acad0;
 
-  --radius: 0.75rem; /* زوايا دائرية ناعمة */
+  --radius: 0.75rem;
 }
 
 .dark {
-  /* 🌚 الوضع الليلي (Dark Mode) - كحلي غامق فخم بدلاً من الأسود */
-  --background: #0f172a; /* Slate-900: الخلفية الأساسية */
-  --foreground: #f8fafc; /* Slate-50: النصوص بيضاء */
-
-  --card: #1e293b; /* Slate-800: البطاقات بلون أفتح قليلاً من الخلفية */
+  /* 🌚 الوضع الليلي (احتياط) */
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --card: #1e293b;
   --card-foreground: #f8fafc;
-
   --popover: #1e293b;
   --popover-foreground: #f8fafc;
-
-  /* 💎 يبقى اللون الأساسي كما هو لأنه يتناسق مع الكحلي */
   --primary: #5acad0;
   --primary-foreground: #ffffff;
-
-  --secondary: #1e293b; /* Slate-800 */
+  --secondary: #1e293b;
   --secondary-foreground: #f8fafc;
-
   --muted: #1e293b;
-  --muted-foreground: #94a3b8; /* Slate-400: رمادي فاتح للنصوص الفرعية */
-
+  --muted-foreground: #94a3b8;
   --accent: #1e293b;
   --accent-foreground: #f8fafc;
-
-  --destructive: #7f1d1d; /* أحمر غامق */
+  --destructive: #7f1d1d;
   --destructive-foreground: #f8fafc;
-
-  --border: #334155; /* Slate-700: حدود واضحة لكن غير مزعجة */
+  --border: #334155;
   --input: #334155;
   --ring: #5acad0;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--primary), 0.2);
+  border-radius: 10px;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    outline-color: var(--ring);
   }
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 }

@@ -1,17 +1,19 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db'; 
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs'; 
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { tc, password, role } = body;
-    const query = `SELECT * FROM users WHERE tc_no = $1`;
+    const { tc, password } = body; 
+
+    const query = `SELECT * FROM doctors WHERE tc_no = $1`;
     const result = await pool.query(query, [tc]);
 
     if (result.rows.length === 0) {
       return NextResponse.json(
-        { message: 'Bu T.C. Kimlik Numarası ile kayıtlı kullanıcı bulunamadı.' }, 
-        { status: 404 }
+        { message: 'Bu T.C. Kimlik Numarası ile kayıtlı doktor bulunamadı.' }, 
+        { status: 401 } 
       );
     }
     const user = result.rows[0];
@@ -22,15 +24,15 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
-    if (role && user.role !== role) {
-    }
+
     return NextResponse.json({
       message: 'Giriş işlemi başarılı.',
       user: {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role,
+        tc_no:user.tc_no,
+        role: 'DOCTOR', 
         status: user.status, 
         hospital: user.hospital,
         city: user.city,

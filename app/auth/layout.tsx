@@ -14,7 +14,7 @@ export default function AuthLayout({
   const pathname = usePathname(); 
 
   const handleBack = () => {
-    const mainAuthPages = ["/auth/giris", "/yonetici/giris"];
+    const mainAuthPages = ["/auth/giris", "/yonetici/giris","/auth/hasta-giris"];
 
     if (mainAuthPages.includes(pathname)) {
       

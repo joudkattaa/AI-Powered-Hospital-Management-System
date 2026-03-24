@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation"; // لقراءة التوكن من الرابط
 import Image from "next/image";
@@ -20,14 +19,12 @@ export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // إذا ما في توكن بالرابط، منرجع المستخدم لصفحة الدخول
   useEffect(() => {
     if (!token) {
       setError("Geçersiz bağlantı.");
@@ -80,18 +77,18 @@ export default function ResetPasswordPage() {
   return (
     <>
     <Card className="w-full max-w-[90vw] flex flex-col md:flex-row gap-x-8 overflow-hidden shadow-xl h-[calc(100vh-100px)] rounded-xl p-10">
-          <div className="w-full md:w-130 relative h-64 md:h-full">
-            <Image
-              src="/images/login-image.png"
-              alt="Login"
-              fill
-              className="object-cover"
-            />
-          </div>
+      <div className="w-full md:w-130 relative h-64 md:h-full">
+              <Image
+                src="/images/login-image.png"
+                alt="Login"
+                fill
+                className="object-cover "
+              />
+            </div>
         <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center">
-        <CardTitle className="text-3xl text-primary font-bold">
-          Yeni Şifre Oluştur
+        <CardTitle className="text-2xl md:text-3xl  text-primary font-bold">
+          YENİ ŞİFRE BELİRLE
         </CardTitle>
         <CardDescription >
             Lütfen hesabınız için yeni bir şifre belirleyin.
@@ -137,7 +134,7 @@ export default function ResetPasswordPage() {
               )}
 
               <Button 
-                className="w-full" 
+                className="w-full text-base" 
                 type="submit"
                 disabled={loading || !!success}
               >

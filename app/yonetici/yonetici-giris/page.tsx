@@ -122,7 +122,6 @@ export default function YoneticiGiris() {
         <div className="mt-8 text-center">
             <p className="text-xs text-muted-foreground/70">
                 Bu alan sadece yetkili personel içindir. <br />
-                Tüm giriş denemeleri kaydedilmektedir.
             </p>
         </div>
 
