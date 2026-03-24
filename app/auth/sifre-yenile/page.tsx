@@ -1,6 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation"; // لقراءة التوكن من الرابط
+
+import { useState, useEffect, Suspense } from "react"; // أضفنا Suspense
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 
-export default function ResetPasswordPage() {
+// 1. المكون الذي يحتوي على المنطق (Logic)
+function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -75,31 +77,30 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <>
     <Card className="w-full max-w-[90vw] flex flex-col md:flex-row gap-x-8 overflow-hidden shadow-xl h-[calc(100vh-100px)] rounded-xl p-10">
       <div className="w-full md:w-130 relative h-64 md:h-full">
-              <Image
-                src="/images/login-image.png"
-                alt="Login"
-                fill
-                className="object-cover "
-              />
-            </div>
-        <div className="w-full md:w-1/2 flex flex-col justify-center">
+        <Image
+          src="/images/login-image.png"
+          alt="Login"
+          fill
+          className="object-cover "
+        />
+      </div>
+      <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center">
-        <CardTitle className="text-2xl md:text-3xl  text-primary font-bold">
-          YENİ ŞİFRE BELİRLE
-        </CardTitle>
-        <CardDescription >
+          <CardTitle className="text-2xl md:text-3xl text-primary font-bold">
+            YENİ ŞİFRE BELİRLE
+          </CardTitle>
+          <CardDescription >
             Lütfen hesabınız için yeni bir şifre belirleyin.
-        </CardDescription>
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0 space-y-4">
-            {!token ? (
-               <div className="p-3 bg-red-50 text-red-600 text-sm rounded-md border border-red-100">
-                 ⚠️ Hata: Geçersiz veya eksik sıfırlama kodu (Token). Lütfen linke tekrar tıklayın.
-               </div>
-            ) : (
+          {!token ? (
+            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-md border border-red-100">
+              ⚠️ Hata: Geçersiz veya eksik sıفırlama kodu (Token). Lütfen linke tekrar tıklayın.
+            </div>
+          ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Input
@@ -118,7 +119,6 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={loading}
                 />
-                
               </div>
 
               {error && (
@@ -148,17 +148,29 @@ export default function ResetPasswordPage() {
                 )}
               </Button>
             </form>
-            )}
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3 mt-6 p-0">
-            <p className="text-muted-foreground text-sm">
-              <Link href="/auth/giris" className="text-primary font-semibold hover:underline">
-                Giriş sayfasına dön
-              </Link>
-            </p>
-          </CardFooter>
-        </div>
-      </Card>
-    </>
+          )}
+        </CardContent>
+        <CardFooter className="flex flex-col gap-3 mt-6 p-0">
+          <p className="text-muted-foreground text-sm">
+            <Link href="/auth/giris" className="text-primary font-semibold hover:underline">
+              Giriş sayfasına dön
+            </Link>
+          </p>
+        </CardFooter>
+      </div>
+    </Card>
+  );
+}
+
+// 2. المكون الأساسي المغلف بـ Suspense
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    }>
+      <ResetPasswordContent />
+    </Suspense>
   );
 }

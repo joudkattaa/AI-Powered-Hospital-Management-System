@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react"; // ضفنا Suspense
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, ShieldAlert, CheckCircle2 } from "lucide-react";
 
-export default function HastaSifreYenilePage() {
+// 1. أنشأنا مكون فرعي يحتوي على كل المنطق (Logic)
+function SifreYenileForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -44,7 +45,7 @@ export default function HastaSifreYenilePage() {
     }
 
     if (password !== confirmPassword) {
-      setError("Şifreler birbيريyle uyuşmuyor.");
+      setError("Şifreler birbiriyle uyuşmuyor.");
       return;
     }
 
@@ -77,7 +78,7 @@ export default function HastaSifreYenilePage() {
   };
 
   return (
-    <Card className="w-full max-w-[90vw] flex flex-col md:flex-row gap-x-8 overflow-hidden shadow-xl  h-[calc(100vh-100px)] rounded-xl p-10">
+    <Card className="w-full max-w-[90vw] flex flex-col md:flex-row gap-x-8 overflow-hidden shadow-xl   h-[calc(100vh-100px)] rounded-xl p-10">
       <div className="w-full md:w-130 relative h-64 md:h-full">
               <Image
                 src="/images/login-image.png"
@@ -92,7 +93,7 @@ export default function HastaSifreYenilePage() {
             YENİ ŞİFRE BELİRLE
           </CardTitle>
           <CardDescription className="italic font-medium">
-            Lütfen hesabınız için güvenli و yeni bir şifre giriniz.
+            Lütfen hesabınız için güvenli ve yeni bir şifre giriniz.
           </CardDescription>
         </CardHeader>
 
@@ -151,7 +152,7 @@ export default function HastaSifreYenilePage() {
                     Güncelleniyor...
                   </>
                 ) : (
-                  "Şifreyi Güncelle"
+                  "Şifreyي Güncelle"
                 )}
               </Button>
             </form>
@@ -168,6 +169,16 @@ export default function HastaSifreYenilePage() {
       </div>
     </Card>
   );
-  
 }
 
+export default function HastaSifreYenilePage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-[#5acad0]" />
+      </div>
+    }>
+      <SifreYenileForm />
+    </Suspense>
+  );
+}
