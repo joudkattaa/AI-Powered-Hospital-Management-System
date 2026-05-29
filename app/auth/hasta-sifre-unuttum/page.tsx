@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { Loader2, Mail } from "lucide-react"; 
 
 
@@ -22,7 +22,7 @@ export default function HastaSifreUnuttum() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const { t } = useLanguage();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); 
     setError("");
@@ -72,17 +72,17 @@ export default function HastaSifreUnuttum() {
       <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center p-0">
           <CardTitle className="text-2xl md:text-3xl  text-[#5acad0] font-bold">
-            ŞİFREMİ UNUTTUM
+            {t('sifremiUnuttumBaslik') || "ŞİFREMİ UNUTTUM"}
           </CardTitle>
           <CardDescription className="italic font-medium">
-            Hesabınıza ait e-posta adresini giriniz، size sıfırlama bağlantısı gönderelim.
+            {t('sifremiUnuttumAciklama') || "Hesabınıza ait e-posta adresini giriniz, size sıfırlama bağlantısı gönderelim."}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="p-0">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
-              <p className="text-[10px] font-bold text-slate-400 uppercase ml-1">E-posta Doğrulama</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase ml-1">{t('epostaDogrulama') || "E-posta Doğrulama"}</p>
               <div className="relative group">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={20} />
               <Input
@@ -112,22 +112,22 @@ export default function HastaSifreUnuttum() {
               disabled={loading}
             >
               {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Gönderiliyor...
-                </>
-              ) : (
-                "Şifre Sıfırlama Linki Gönder"
-              )}
+  <>
+    <Loader2 className="mr-2 rtl:mr-0 rtl:ml-2 h-5 w-5 animate-spin" />
+    <span>{t('gonderiliyor') || "Gönderiliyor..."}</span>
+  </>
+) : (
+  t('linkGonderButon') || "Şifre Sıfırlama Linki Gönder"
+)}
             </Button>
           </form>
         </CardContent>
 
         <CardFooter className="flex flex-col gap-3 mt-8 p-0">
           <p className="text-muted-foreground text-sm font-medium">
-            Şifrenizi hatırladınız mı?{" "}
+            {t('sifreyiHatirladinMi') || "Şifrenizi hatırladınız mı?"}{" "}
             <Link href="/auth/hasta-giris" className="text-[#5acad0] font-bold hover:underline">
-              Giriş Sayfasına Dön
+            {t('girisSayfasinaDon') || "Giriş Sayfasına Dön"}
             </Link>
           </p>
         </CardFooter>

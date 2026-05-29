@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db'; 
 export async function GET() {
   try {
-    // جلب البيانات من جدول doctors حصراً
-    // أضفنا tc_no لعرضه في لوحة التحكم
     const query = `
       SELECT id, name, tc_no, email, brans, city, hospital, status 
       FROM doctors 
@@ -18,30 +16,41 @@ export async function GET() {
   }
 }
 
-// 2. تحديث بيانات الطبيب وتفعيل حسابه
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { doctorId, hospital, city } = body;
+    
+    // 1. استخراج المتغيرات كما تصل تماماً من الواجهة (لاحظي استلمنا hospitalId)
+    const { doctorId, hospitalId, city } = body;
 
-    // التحديث يتم الآن في جدول doctors
-    // نقوم بتعيين الحالة إلى 'ACTIVE' عند تحديد المشفى
+    if (!doctorId || !hospitalId) {
+      return NextResponse.json({ message: 'Eksik veri: ID veya Hastane bulunamadı' }, { status: 400 });
+    }
+
+    // 2. جلب اسم المشفى من جدول المشافي باستخدام الـ ID
+    const hospitalSearch = await pool.query("SELECT name FROM hospitals WHERE id = $1", [hospitalId]);
+    
+    if (hospitalSearch.rows.length === 0) {
+      return NextResponse.json({ message: 'Seçilen hastane sistemde bulunamadı' }, { status: 404 });
+    }
+
+    const hospitalName = hospitalSearch.rows[0].name;
+
+    // 3. تحديث بيانات الطبيب باستخدام "اسم المشفى" الذي وجدناه
     const query = `
       UPDATE doctors 
       SET hospital = $1, city = $2, status = 'ACTIVE' 
       WHERE id = $3
       RETURNING *
     `;
-    const result = await pool.query(query, [hospital, city, doctorId]);
-
-    if (result.rows.length === 0) {
-      return NextResponse.json({ message: 'Doktor bulunamadı' }, { status: 404 });
-    }
+    
+    const result = await pool.query(query, [hospitalName, city, doctorId]);
 
     return NextResponse.json({ 
-      message: 'Güncelleme başarılı و تم تفعيل الحساب', 
+      message: 'Güncelleme başarılı! Doktor aktif edildi.', 
       doctor: result.rows[0] 
     });
+
   } catch (error) {
     console.error('Error updating doctor:', error);
     return NextResponse.json({ message: 'Sunucu hatası' }, { status: 500 });

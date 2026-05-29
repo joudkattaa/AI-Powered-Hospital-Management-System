@@ -8,6 +8,7 @@ import { Loader2, User, Lock, Eye, EyeOff } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function HastaGiris() {
   const router = useRouter(); 
@@ -16,6 +17,7 @@ export default function HastaGiris() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false); 
+  const { t } = useLanguage();
 
   const handleSubmit = async () => {
     setError("");
@@ -63,10 +65,10 @@ export default function HastaGiris() {
       <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center">
           <CardTitle className="text-2xl md:text-3xl  text-[#5acad0] font-bold">
-            HASTA GİRİŞİ
+            {t('hastaGirisi')||"HASTA GİRİŞİ"}
           </CardTitle>
           <CardDescription className="italic font-medium">
-            Sisteme giriş yapmak için bilgilerinizi giriniz
+            {t('not1')||"Sisteme giriş yapmak için bilgilerinizi giriniz"}
           </CardDescription>
         </CardHeader>
 
@@ -75,7 +77,7 @@ export default function HastaGiris() {
             <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#5acad0] transition-colors" size={20} />
             <Input
               name="tc"
-              placeholder="T.C. Kimlik No"
+              placeholder={t('tc')||"T.C. Kimlik No"}
               maxLength={11}
               value={tc}
               onChange={(e) => setTc(e.target.value.replace(/\D/g, ""))}
@@ -87,7 +89,7 @@ export default function HastaGiris() {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#5acad0] transition-colors" size={20} />
             <Input
               type={showPassword ? "text" : "password"}
-              placeholder="Şifre"
+              placeholder={t('sifre')||"Şifre"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="h-12 rounded-xl pl-10 pr-10 focus-visible:ring-[#5acad0]"
@@ -115,18 +117,21 @@ export default function HastaGiris() {
             disabled={loading}
           >
             {loading ? (
-              <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Giriş Yapılıyor...</>
+              <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> 
+              {t('girisYapiliyor') || "Giriş Yapılıyor..."}
+              </>
             ) : (
-              "Giriş Yap"
+              t('girisYap') || "Giriş Yap"
             )}
           </Button>
 
           <div className="flex items-center justify-center gap-x-8 w-full text-sm text-gray-500 font-medium italic">
             <Link href="/auth/hasta-sifre-unuttum" className="hover:underline text-[#5acad0] font-bold">
-              Şifremi Unuttum
+              {t('sifremiUnuttum') || "Şifremi Unuttum"}
             </Link>
             <Link href="/auth/hasta-kayit" className="hover:underline text-[#5acad0] font-bold">
-              Yeni Hesap
+              {t('yeniHesap') || "Yeni Hesap"}
             </Link>
           </div>
         </CardFooter>

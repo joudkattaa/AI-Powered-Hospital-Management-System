@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 // 1. أنشأنا مكون فرعي يحتوي على كل المنطق (Logic)
 function SifreYenileForm() {
@@ -27,6 +28,7 @@ function SifreYenileForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!token) {
@@ -90,10 +92,10 @@ function SifreYenileForm() {
       <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center p-0">
           <CardTitle className="text-2xl md:text-3xl  text-[#5acad0] font-bold">
-            YENİ ŞİFRE BELİRLE
+            {t('yeniSifreBaslik') || "YENİ ŞİFRE BELİRLE"}
           </CardTitle>
           <CardDescription className="italic font-medium">
-            Lütfen hesabınız için güvenli ve yeni bir şifre giriniz.
+            {t('yeniSifreAciklama') || "Lütfen hesabınız için güvenli ve yeni bir şifre giriniz."}
           </CardDescription>
         </CardHeader>
 
@@ -101,7 +103,7 @@ function SifreYenileForm() {
           {!token ? (
             <div className="p-4 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex items-center gap-3 font-bold italic">
               <ShieldAlert size={20} />
-              Hata: Geçersiz sıfırlama kodu. Lütfen yeni bir link isteyin.
+              <span>{t('gecersizLinkHatasi') || "Hata: Geçersiz sıfırlama kodu. Lütfen yeni bir link isteyin."}</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -109,7 +111,7 @@ function SifreYenileForm() {
                 <p className="text-[10px] font-bold text-slate-400 uppercase ml-1 italic">Yeni Şifre</p>
                 <Input
                   type="password"
-                  placeholder="••••••"
+                  placeholder={t('sifre') || "Şifre"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading || !!success}
@@ -121,7 +123,7 @@ function SifreYenileForm() {
                 <p className="text-[10px] font-bold text-slate-400 uppercase ml-1 italic">Şifre Tekrar</p>
                 <Input
                   type="password"
-                  placeholder="••••••"
+                  placeholder= {t('sifre2') || "Şifre Tekrar"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={loading || !!success}
@@ -148,11 +150,11 @@ function SifreYenileForm() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Güncelleniyor...
+                    <Loader2 className="mr-2 rtl:mr-0 rtl:ml-2 h-5 w-5 animate-spin" />
+                    {t('guncelleniyor') || "Güncelleniyor..."}
                   </>
                 ) : (
-                  "Şifreyي Güncelle"
+                  t('sifreGuncelleButon') || "Şifreyi Güncelle"
                 )}
               </Button>
             </form>
@@ -162,7 +164,7 @@ function SifreYenileForm() {
         <CardFooter className="flex flex-col gap-3 mt-8 p-0 shrink-0">
           <p className="text-muted-foreground text-sm font-medium">
             <Link href="/auth/hasta-giris" className="text-[#5acad0] font-bold hover:underline">
-              Giriş sayfasına dön
+              {t('girisSayfasinaDon') || "Giriş Sayfasına Dön"}
             </Link>
           </p>
         </CardFooter>

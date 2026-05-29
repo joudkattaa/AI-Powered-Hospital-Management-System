@@ -9,8 +9,11 @@ import {
   ArrowRight,
   UserRound 
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+
 
 export default function Home() {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen transition-colors duration-500 ease-in-out bg-background text-foreground font-sans overflow-hidden relative px-10">
     
@@ -46,13 +49,13 @@ export default function Home() {
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-5 leading-tight tracking-tighter italic">
              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
-               Hastane Randevu
+              {t('anaBaslik1') || "Hastane Randevu"}
              </span>
              <br />
-             Yönetim Sistemi
+             {t('anaBaslik2') || "Yönetim Sistemi"}
           </h1>
           <p className="max-w-2xl mx-auto text-muted-foreground font-medium italic">
-            Sağlık hizmetlerine erişimin en hızlı, güvenli ve modern yolu. Lütfen giriş yapmak istediğiniz portalı seçiniz.
+            {t('karsilamaMetni') || "Sağlık hizmetlerine erişimin en hızlı, güvenli ve modern yolu. Lütfen giriş yapmak istediğiniz portalı seçiniz."}
           </p>
         </motion.div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
@@ -68,13 +71,13 @@ export default function Home() {
                 <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg shadow-emerald-500/30 transition-transform group-hover:scale-110 duration-300 bg-emerald-500">
                   <UserRound size={32} />
                 </div>
-                <h3 className="text-2xl font-black mb-2 group-hover:text-emerald-500 transition-colors italic">Hasta Girişi</h3>
+                <h3 className="text-2xl font-black mb-2 group-hover:text-emerald-500 transition-colors italic">{t('hastaGirisi') || "Hasta Girişi"}</h3>
                 <p className="text-sm mb-6 text-muted-foreground font-medium italic">
-                   Randevu almak, sonuç görüntülemek ve geçmişinizi takip etmek için.
+                  {t('hastaGirisAciklama') || "Randevu almak, sonuç görüntülemek ve geçmişinizi takip etmek için."}
                 </p>
               </div>
               <div className="flex items-center gap-2 font-bold text-sm text-emerald-500">
-                Giriş Yap <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
+                {t('girisYap') || "Giriş Yap"}{" "}<ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
               </div>
             </motion.div>
           </Link>
@@ -92,13 +95,13 @@ export default function Home() {
                 <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-primary-foreground shadow-lg shadow-primary/30 transition-transform group-hover:scale-110 duration-300 bg-primary">
                   <Stethoscope size={32} />
                 </div>
-                <h3 className="text-2xl font-black mb-2 group-hover:text-primary transition-colors italic">Doktor Girişi</h3>
+                <h3 className="text-2xl font-black mb-2 group-hover:text-primary transition-colors italic">{t('doktorGirisi') || "Doktor Girişi"}</h3>
                 <p className="text-sm mb-6 text-muted-foreground font-medium italic">
-                   Poliklinik akışı, günlük vizite ve hasta yönetimi için doktor paneli.
+                  {t('doktorGirisAciklama') || "Poliklinik akışı, günlük vizite ve hasta yönetimi için doktor paneli."}
                 </p>
               </div>
               <div className="flex items-center gap-2 font-bold text-sm text-primary">
-                Sisteme Gir <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
+                {t('sistemeGir') || "Sisteme Gir"}{" "} <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
               </div>
             </motion.div>
           </Link>
@@ -116,13 +119,13 @@ export default function Home() {
                 <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg shadow-blue-600/30 transition-transform group-hover:scale-110 duration-300">
                   <ShieldCheck size={32} />
                 </div>
-                <h3 className="text-2xl font-black mb-2 group-hover:text-blue-600 transition-colors italic">Yönetici Paneli</h3>
+                <h3 className="text-2xl font-black mb-2 group-hover:text-blue-600 transition-colors italic">{t('yoneticiPaneli') || "Yönetici Paneli"}</h3>
                 <p className="text-sm mb-6 text-muted-foreground font-medium italic">
-                   Hastane atamaları, sistem logları ve idari ayarlar için.
+                  {t('yoneticiAciklama') || "Hastane atamaları, sistem logları ve idari ayarlar için."}
                 </p>
               </div>
               <div className="flex items-center gap-2 font-bold text-sm text-blue-600">
-                Yönetimi Aç <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
+                {t('yonetimiAc') || "Yönetimi Aç"}{" "}<ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-300" />
               </div>
             </motion.div>
           </Link>

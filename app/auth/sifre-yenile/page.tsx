@@ -4,8 +4,10 @@ import { useState, useEffect, Suspense } from "react"; // أضفنا Suspense
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   Card,
+  
   CardHeader,
   CardTitle,
   CardContent,
@@ -14,7 +16,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { ShieldAlert,Loader2 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 // 1. المكون الذي يحتوي على المنطق (Logic)
 function ResetPasswordContent() {
@@ -26,6 +29,7 @@ function ResetPasswordContent() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!token) {
@@ -89,23 +93,24 @@ function ResetPasswordContent() {
       <div className="w-full md:w-1/2 flex flex-col justify-center">
         <CardHeader className="mb-6 text-center">
           <CardTitle className="text-2xl md:text-3xl text-primary font-bold">
-            YENİ ŞİFRE BELİRLE
+            {t('yeniSifreBaslik') || "YENİ ŞİFRE BELİRLE"}
           </CardTitle>
           <CardDescription >
-            Lütfen hesabınız için yeni bir şifre belirleyin.
+            {t('yeniSifreAciklama') || "Lütfen hesabınız için güvenli ve yeni bir şifre giriniz."}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0 space-y-4">
           {!token ? (
-            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-md border border-red-100">
-              ⚠️ Hata: Geçersiz veya eksik sıفırlama kodu (Token). Lütfen linke tekrar tıklayın.
+            <div className="p-4 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex items-center gap-3 font-bold italic">
+              <ShieldAlert size={20} />
+              <span>{t('gecersizLinkHatasi') || "Hata: Geçersiz sıfırlama kodu. Lütfen yeni bir link isteyin."}</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Input
                   type="password"
-                  placeholder="Yeni Şifre"
+                  placeholder={t('sifre') || "Şifre"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
@@ -114,7 +119,7 @@ function ResetPasswordContent() {
               <div className="space-y-2">
                 <Input
                   type="password"
-                  placeholder="Şifreyi Onayla"
+                  placeholder={t('sifre2') || "Şifre Tekrar"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={loading}
@@ -153,7 +158,7 @@ function ResetPasswordContent() {
         <CardFooter className="flex flex-col gap-3 mt-6 p-0">
           <p className="text-muted-foreground text-sm">
             <Link href="/auth/giris" className="text-primary font-semibold hover:underline">
-              Giriş sayfasına dön
+              {t('girisSayfasinaDon') || "Giriş Sayfasına Dön"}
             </Link>
           </p>
         </CardFooter>
