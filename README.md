@@ -156,7 +156,7 @@ npm run check:syntax
 
 `check:build` supplies synthetic service settings and blocks outbound database, SMTP and AI access. Automated tests use synthetic fixtures and mocked providers; they do not require private keys. Live staging scripts require explicit isolated configuration and must never be redirected to a production database.
 
-Validation before release: 72 automated tests, project-wide lint, TypeScript and blocked-service production build. Prior isolated staging covered persistent sessions, role/ownership checks, password-reset capture, hospital approval, appointment transactions and 20 concurrent booking attempts producing one success and 19 conflicts. AI functionality was also manually verified by the project owner; free-tier billing is not inferred from that verification. See release validation evidence for the results of the current checkout.
+Validation before release: 73 automated tests, project-wide lint, TypeScript and blocked-service production build. Prior isolated staging covered persistent sessions, role/ownership checks, password-reset capture, hospital approval, appointment transactions and 20 concurrent booking attempts producing one success and 19 conflicts. AI functionality was also manually verified by the project owner; free-tier billing is not inferred from that verification. See release validation evidence for the results of the current checkout.
 
 ## Deployment preparation
 

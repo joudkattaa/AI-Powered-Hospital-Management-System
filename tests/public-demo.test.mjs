@@ -103,3 +103,11 @@ test('credential rotation and database session revocation invalidate demo cookie
   const a=demo('ADMIN');await enter(a,'ADMIN');a.env.ADMIN_PASSWORD_HASH='changed';
   await assert.rejects(a.session.requirePrincipal(),e=>e.status===401);
 });
+
+test('demo responses deny real geolocation while private mode preserves browser permissions',async()=>{
+  const f=fixture(); const config=f.load('next.config.ts').default;
+  assert.equal((await config.headers()).length,0);
+  f.env.DEMO_MODE='true';const headers=await config.headers();
+  assert.equal(headers[0].source,'/:path*');assert.equal(headers[0].headers[0].key,'Permissions-Policy');
+  assert.equal(headers[0].headers[0].value,'geolocation=()');
+});
