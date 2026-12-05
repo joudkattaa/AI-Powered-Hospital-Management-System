@@ -4,10 +4,11 @@ import { sealData, unsealData } from 'iron-session';
 import { cookies } from 'next/headers';
 import pool from '@/lib/db';
 import { SecurityError, sessionSecret } from './config';
-import { assertDemoAccount } from '@/lib/demo/policy';
+import { assertDemoAccount, demoMode } from '@/lib/demo/policy';
+import { demoCredential } from '@/lib/demo/public';
 
 export type Role = 'PATIENT' | 'DOCTOR' | 'ADMIN';
-export type Principal = { id: string; role: Role; name: string; sessionHash: string };
+export type Principal = { id: string; role: Role; name: string; sessionHash: string; demo?: boolean };
 const ttl = 8 * 60 * 60;
 export const cookieName = () => process.env.NODE_ENV === 'production' ? '__Host-hospital-session' : 'hospital-session';
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -61,20 +62,22 @@ export async function requirePrincipal(roles?: readonly Role[]): Promise<Princip
   const session = rows[0];
   if (!session || !['PATIENT', 'DOCTOR', 'ADMIN'].includes(session.role)) throw new SecurityError(401);
   if (roles && !roles.includes(session.role)) throw new SecurityError(403);
+  const validVersion = (version: string) => session.credential_version === version ||
+    (demoMode() && session.credential_version === demoCredential(version));
   if (session.role === 'ADMIN') {
     if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD_HASH ||
-        session.principal_id !== process.env.ADMIN_USERNAME || session.credential_version !== adminVersion()) {
+        session.principal_id !== process.env.ADMIN_USERNAME || !validVersion(adminVersion())) {
       throw new SecurityError(401);
     }
-    return { id: session.principal_id, role: 'ADMIN', name: 'Yönetici', sessionHash: digest(sid) };
+    return { id: session.principal_id, role: 'ADMIN', name: 'Yönetici', sessionHash: digest(sid), demo: demoMode() };
   }
   const table = session.role === 'DOCTOR' ? 'doctors' : 'patients';
   const { rows: users } = await pool.query(
     `SELECT id, name, password${session.role === 'DOCTOR' ? ', status' : ''} FROM ${table} WHERE id = $1`,
     [session.principal_id]);
   const user = users[0];
-  if (!user || digest(user.password) !== session.credential_version) throw new SecurityError(401);
+  if (!user || !validVersion(digest(user.password))) throw new SecurityError(401);
   assertDemoAccount(String(user.id), session.role);
   if (session.role === 'DOCTOR' && user.status !== 'ACTIVE') throw new SecurityError(403, 'Hesabınız henüz onaylanmadı.');
-  return { id: String(user.id), role: session.role, name: user.name, sessionHash: digest(sid) };
+  return { id: String(user.id), role: session.role, name: user.name, sessionHash: digest(sid), demo: demoMode() };
 }

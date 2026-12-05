@@ -12,7 +12,26 @@ A software engineering graduation project that combines patient scheduling, clin
 | Doctor | Approval-controlled access, availability management, appointment status updates, consultation notes, notifications, AI report drafting and medical translation |
 | Administrator | Server-authenticated administration, doctor approval and hospital assignment, hospital creation and management |
 
-The interface includes Turkish, Arabic and English translations, responsive layouts, light/dark themes and animated interactions. Public demo mode restricts account changes, text input and documents to approved synthetic examples; these restrictions intentionally differ from normal private development workflows.
+The interface includes Turkish, Arabic and English translations, responsive layouts, light/dark themes and animated interactions. Public demo mode is an immutable synthetic preview: all shared-data modifications are blocked. Existing private workflows remain available when demo mode is off.
+
+
+## Public portfolio demo
+
+[Open the HTTPS demo](https://ai-powered-hospital-management-syst-six.vercel.app/)
+
+Choose a portal and press **Demo Hesabı ile Giriş Yap**. No password or manual credential entry is required:
+
+- [Patient demo login](https://ai-powered-hospital-management-syst-six.vercel.app/auth/hasta-giris)
+- [Doctor demo login](https://ai-powered-hospital-management-syst-six.vercel.app/auth/giris)
+- [Admin demo login](https://ai-powered-hospital-management-syst-six.vercel.app/yonetici/yonetici-giris)
+
+The button is available only with the exact server setting DEMO_MODE=true. Patient and doctor access validates the configured existing synthetic accounts and active doctor status on the server. Admin access receives a restricted session; it does not disclose or use the administrator password in the browser. All sessions retain encrypted HttpOnly/Secure cookies, revocation, credential rotation checks, RBAC, exact-origin CSRF and shared rate limits. Normal password login is preserved.
+
+**Public demo limitations:** All demo sessions, including password-authenticated sessions in demo mode, are read-only. The portals show an immutable synthetic hospital/doctor/profile preview and empty appointment/notification histories. Booking, cancellation, availability changes, approvals, hospital creation, profile edits and credential changes are blocked on the server. The preview does not query application records; authentication reads only the configured synthetic identity and its credential version. Visitors cannot modify each other's data. Sessions and abuse counters are the only runtime database writes from demo login. No database migration or seed is needed for this feature.
+
+Gemini is disabled before any provider call, even if a key is configured. AI interfaces remain visible with a friendly unavailable message; generation, translation and PDF analysis do not run. SMTP and cron reminders are not enabled. Do not upload real medical records or personal information. Existing synthetic sample restrictions remain in the code for private workflows.
+
+There are no verified application screenshots in this checkout. The live portal links above provide the preview; decorative stock images are not represented as screenshots.
 
 ## Architecture
 
@@ -28,13 +47,13 @@ Next.js App Router: pages and server API routes
       appointments + records
 ```
 
-The deployment target is the entire Next.js application on Vercel, PostgreSQL on Neon, and existing AI features through Google Gemini. No separate backend service is required. SQL migrations are explicit; the application uses the existing `pg` driver rather than an ORM.
+The deployment target is the entire Next.js application on Vercel with PostgreSQL on Neon. Gemini integration is retained for private development and is disabled in the public demo. No separate backend service is required. SQL migrations are explicit; the application uses the existing `pg` driver rather than an ORM.
 
 Booking and cancellation use PostgreSQL transactions. Slot claims and uniqueness constraints prevent concurrent double-booking while preserving appointment history and notifications. Dates and overdue status calculations use Europe/Istanbul consistently.
 
 ## Technology stack
 
-- Node.js 24.x, Next.js 16.1.6, React 19 and TypeScript
+- Node.js 24.x, Next.js 16.5.0, React 19 and TypeScript
 - Tailwind CSS, Radix UI, Framer Motion and Lucide icons
 - PostgreSQL 16 and `pg` connection pooling
 - `iron-session`, bcrypt password hashes and database-backed session revocation
@@ -119,7 +138,7 @@ scripts/             Offline checks and guarded preparation tools
    npm run dev
    ```
 
-   Open http://localhost:3000. Generated demo credentials must be viewed privately in your own ignored credentials file; no shared passwords are included in this repository.
+   Open http://localhost:3000. With demo mode enabled, use the one-click demo buttons. Private development credentials remain in ignored local configuration; no shared passwords are included in this repository.
 
 Existing Neon preparation scripts are pinned to the original project's reviewed target. They are reference tooling, not permission to connect to or modify that database. The port-3100 staging launcher additionally requires separately verified private branch configuration; it is not a substitute for the setup above.
 
@@ -137,7 +156,7 @@ npm run check:syntax
 
 `check:build` supplies synthetic service settings and blocks outbound database, SMTP and AI access. Automated tests use synthetic fixtures and mocked providers; they do not require private keys. Live staging scripts require explicit isolated configuration and must never be redirected to a production database.
 
-Validation before release: 64 automated tests, project-wide lint, TypeScript and blocked-service production build. Prior isolated staging covered persistent sessions, role/ownership checks, password-reset capture, hospital approval, appointment transactions and 20 concurrent booking attempts producing one success and 19 conflicts. AI functionality was also manually verified by the project owner; free-tier billing is not inferred from that verification. See release validation evidence for the results of the current checkout.
+Validation before release: 72 automated tests, project-wide lint, TypeScript and blocked-service production build. Prior isolated staging covered persistent sessions, role/ownership checks, password-reset capture, hospital approval, appointment transactions and 20 concurrent booking attempts producing one success and 19 conflicts. AI functionality was also manually verified by the project owner; free-tier billing is not inferred from that verification. See release validation evidence for the results of the current checkout.
 
 ## Deployment preparation
 
@@ -148,9 +167,9 @@ See [the Vercel environment checklist](deployment/VERCEL_ENVIRONMENT_CHECKLIST.m
 ## Current limitations
 
 - Synthetic demonstration only; no real patient data is distributed.
-- External AI availability, output quality and quotas depend on the provider.
-- SMTP delivery requires an approved sender and private configuration.
+- AI generation, translation and PDF analysis are disabled in the public demo. The interface remains visible and explains this limitation.
+- SMTP, registration, password resets, credential changes and scheduled reminders are disabled in the public demo.
 - Browser/device coverage is partial; deployment requires HTTPS cookie/CSRF smoke tests.
 - A role-based shared runtime database connection relies on server authorization; database credentials must remain server-only.
 
-The application source, layout, animations and existing workflows are preserved. This release preparation does not activate hosting or external services.
+The application source, layout, animations and existing workflows are preserved. No paid services are activated by this release.

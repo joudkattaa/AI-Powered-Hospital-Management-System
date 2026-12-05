@@ -6,10 +6,12 @@ import { SecurityError, verifyOrigin } from './config';
 import { requirePrincipal, type Principal, type Role } from './session';
 import { clientIdentity, rateLimit } from './rate-limit';
 import { demoMode, demoRequest, approveDemoOutput } from '@/lib/demo/policy';
+import { publicDemoResponse } from '@/lib/demo/public';
 import { validatePdf } from '@/lib/ai/pdf';
 
 type Policy = 'public' | 'cron' | readonly Role[];
 export const policies: Record<string, Record<string, Policy>> = {
+  '/api/auth/demo-login': { GET: 'public', POST: 'public' },
   '/api/auth/login-patients': { POST: 'public' },
   '/api/giris': { POST: 'public' },
   '/api/auth/admin-login': { POST: 'public' },
@@ -132,13 +134,20 @@ export function secureRoute(path: string, method: string, handler: (request: Req
             !timingSafeEqual(Buffer.from(supplied), Buffer.from(wanted))) throw new SecurityError(401);
       } else if (policy !== 'public') user = await requirePrincipal(policy);
 
+      if (demoMode() && aiPaths.has(path)) throw new SecurityError(503, 'Yapay zekâ üretimi herkese açık demoda kullanılamıyor. Arayüzü inceleyebilirsiniz; hiçbir veri AI servisine gönderilmez.');
+      if (demoMode() && policy === 'cron') throw new SecurityError(403, 'Demo modunda hatırlatıcılar kapalıdır.');
       if (aiPaths.has(path)) {
         await rateLimit('ai-minute', `${user!.role}:${user!.id}`, 10, 60);
         await rateLimit('ai-day', `${user!.role}:${user!.id}`, 100, 86400);
         await rateLimit('ai-global-day', 'all', 1000, 86400);
       } else if (method !== 'GET' && path !== '/api/auth/logout') {
-        await rateLimit('write-minute', user ? `${user.role}:${user.id}` : clientIdentity(request), 30, 60);
+        await rateLimit('write-minute', user ? `${user.role}:${user.demo ? user.sessionHash : user.id}` : clientIdentity(request), 30, 60);
         if (policy === 'public' && path !== '/api/auth/logout') await rateLimit(`public:${path}`, clientIdentity(request), 10, 900);
+      }
+
+      if (demoMode()) {
+        const preview = publicDemoResponse(path, request, user);
+        if (preview) return preview;
       }
 
       let body: Body = {};
@@ -179,7 +188,7 @@ export function secureRoute(path: string, method: string, handler: (request: Req
       return new Response(response.body, { status: response.status, headers });
     } catch (error) {
       const status = error instanceof SecurityError ? error.status : 503;
-      return NextResponse.json({ message: error instanceof SecurityError ? error.message : 'Sunucu hatası.' },
+      return NextResponse.json({ error: error instanceof SecurityError ? error.message : 'Sunucu hatası.', message: error instanceof SecurityError ? error.message : 'Sunucu hatası.' },
         { status, headers: { 'Cache-Control': 'private, no-store', ...(status === 429 ? { 'Retry-After': '60' } : {}) } });
     }
   };

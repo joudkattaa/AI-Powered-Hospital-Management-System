@@ -10,7 +10,7 @@ test('all original and added routes have explicit policy and guarded exports', (
   const f = fixture(); const files = [];
   const walk = dir => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const name = dir + '/' + entry.name; if (entry.isDirectory()) walk(name); else if (entry.name === 'route.ts') files.push(name);
-  } }; walk('app/api'); assert.equal(files.length, 31);
+  } }; walk('app/api'); assert.equal(files.length, 32);
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
     const url = '/' + file.replace('app/', '').replace('/route.ts', '');

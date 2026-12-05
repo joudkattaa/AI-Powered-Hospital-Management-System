@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLoginButton } from "@/components/DemoLoginButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, User, Eye, EyeOff, ShieldAlert, ChevronLeft } from "lucide-react";
@@ -123,6 +124,7 @@ export default function YoneticiGiris() {
               </>
             )}
           </button>
+          <DemoLoginButton role="ADMIN" disabled={loading} />
         </form>
         <div className="mt-8 text-center">
             <p className="text-xs text-muted-foreground/70">

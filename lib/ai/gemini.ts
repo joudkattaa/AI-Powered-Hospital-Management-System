@@ -10,6 +10,7 @@ function providerStatus(error: unknown) {
   return typeof error === 'object' && error !== null && 'status' in error && typeof error.status === 'number' ? error.status : undefined;
 }
 export async function generateMedicalText(input: string | Part[]) {
+  if (process.env.DEMO_MODE === 'true') throw new AIServiceError(503);
   const key = process.env.GEMINI_API_KEY;
   const models = [process.env.GEMINI_MODEL, ...(process.env.GEMINI_FALLBACK_MODELS || '').split(',')]
     .map(name => name?.trim()).filter((name): name is string => !!name);

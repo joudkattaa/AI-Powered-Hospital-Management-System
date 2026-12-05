@@ -1,5 +1,6 @@
 "use client"; 
 
+import { DemoLoginButton } from "@/components/DemoLoginButton";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -125,6 +126,8 @@ export default function HastaGiris() {
               t('girisYap') || "Giriş Yap"
             )}
           </Button>
+
+          <DemoLoginButton role="PATIENT" disabled={loading} patient />
 
           <div className="flex items-center justify-center gap-x-8 w-full text-sm text-gray-500 font-medium italic">
             <Link href="/auth/hasta-sifre-unuttum" className="hover:underline text-[#5acad0] font-bold">
