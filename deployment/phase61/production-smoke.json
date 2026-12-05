@@ -1,0 +1,42 @@
+{
+  "scope": "Loopback production-server smoke check; synthetic settings; outbound services blocked",
+  "results": [
+    {
+      "route": "/",
+      "status": 200,
+      "expected": 200,
+      "bytes": 18891,
+      "pass": true
+    },
+    {
+      "route": "/auth/hasta-giris",
+      "status": 200,
+      "expected": 200,
+      "bytes": 19237,
+      "pass": true
+    },
+    {
+      "route": "/api/auth/session",
+      "status": 401,
+      "expected": 401,
+      "bytes": 41,
+      "pass": true
+    },
+    {
+      "route": "/api/hasta-randevulari",
+      "status": 401,
+      "expected": 401,
+      "bytes": 41,
+      "pass": true
+    },
+    {
+      "route": "/_next/image?url=%2Fimages%2Flogin-image.png&w=640&q=75",
+      "status": 200,
+      "expected": 200,
+      "bytes": 18790,
+      "pass": true
+    }
+  ],
+  "passed": true,
+  "noDatabaseAccess": true
+}

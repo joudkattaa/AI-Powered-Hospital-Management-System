@@ -1,0 +1,32 @@
+﻿{
+  "add": [],
+  "added": 0,
+  "audited": 582,
+  "change": [],
+  "changed": 0,
+  "funding": 0,
+  "remove": [],
+  "removed": 0,
+  "audit": {
+    "auditReportVersion": 2,
+    "vulnerabilities": {},
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 224,
+        "dev": 327,
+        "optional": 27,
+        "peer": 18,
+        "peerOptional": 0,
+        "total": 581
+      }
+    }
+  }
+}
