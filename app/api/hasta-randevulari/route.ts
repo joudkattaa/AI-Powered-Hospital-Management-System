@@ -1,9 +1,11 @@
+import { statusSql } from '@/lib/appointments/time';
+import { secureRoute } from '@/lib/security/api';
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const patient_id = searchParams.get('patient_id');
@@ -11,7 +13,6 @@ export async function GET(request: Request) {
     if (!patient_id) {
       return NextResponse.json({ message: "Hasta ID gerekli." }, { status: 400 });
     }
-    
     const result = await pool.query(`
       SELECT 
         a.id, 
@@ -25,15 +26,7 @@ export async function GET(request: Request) {
         a.doktor_notu, 
         a.ai_ozet,
         a.urgency, -- 🌟 هذا هو السطر الذي سيجلب حالة الاستعجال للمريض
-        CASE 
-          WHEN a.status = 'Tamamlandı' THEN 'Tamamlandı'
-          WHEN a.status = 'İptal Edildi' THEN 'İptal Edildi'
-          WHEN a.status = 'Bekliyor' AND (
-            a.appointment_date < CURRENT_DATE OR 
-            (a.appointment_date = CURRENT_DATE AND a.appointment_time::TIME < (CURRENT_TIME - INTERVAL '30 minutes')::TIME)
-          ) THEN 'Kaçırıldı'
-          ELSE a.status 
-        END as durum
+        ${statusSql} as durum
       FROM appointments a
       JOIN doctors d ON a.doctor_id = d.id
       WHERE a.patient_id = $1
@@ -42,8 +35,9 @@ export async function GET(request: Request) {
     
     return NextResponse.json(result.rows, { status: 200 });
 
-  } catch (error) {
-    console.error("Randevuları getirme hatası:", error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json({ message: "Sunucu hatası" }, { status: 500 });
   }
 }
+export const GET = secureRoute('/api/hasta-randevulari', 'GET', handleGET);

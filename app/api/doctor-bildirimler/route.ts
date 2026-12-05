@@ -1,8 +1,9 @@
+import { secureRoute } from '@/lib/security/api';
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db'; // تأكدي من مسار الاتصال بقاعدة البيانات عندك
 
 // 1. جلب الإشعارات الخاصة بالدكتور (GET)
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const doctorId = searchParams.get('doctor_id');
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
 
     // جلب أحدث 50 إشعار للدكتور وترتيبهم من الأحدث للأقدم
     const query = `
-      SELECT * FROM doctor_notifications 
+      SELECT id, doctor_id, title, message, is_read, created_at, link FROM doctor_notifications 
       WHERE doctor_id = $1 
       ORDER BY created_at DESC 
       LIMIT 50
@@ -25,8 +26,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result.rows, { status: 200 });
 
-  } catch (error) {
-    console.error('Doktor bildirimleri getirme hatası:', error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json(
       { message: 'Sunucu hatası oluştu.' }, 
       { status: 500 }
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
 }
 
 // 2. تحديث الإشعار ليصبح "مقروء" (PATCH)
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const body = await request.json();
     const { id } = body; // رقم الإشعار (Notification ID)
@@ -51,7 +52,7 @@ export async function PATCH(request: Request) {
       UPDATE doctor_notifications 
       SET is_read = TRUE 
       WHERE id = $1 
-      RETURNING *
+      RETURNING id, doctor_id, title, message, is_read, created_at, link
     `;
     const result = await pool.query(query, [id]);
 
@@ -67,11 +68,13 @@ export async function PATCH(request: Request) {
       { status: 200 }
     );
 
-  } catch (error) {
-    console.error('Bildirim güncelleme hatası:', error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json(
       { message: 'Sunucu hatası oluştu.' }, 
       { status: 500 }
     );
   }
 }
+export const GET = secureRoute('/api/doctor-bildirimler', 'GET', handleGET);
+export const PATCH = secureRoute('/api/doctor-bildirimler', 'PATCH', handlePATCH);

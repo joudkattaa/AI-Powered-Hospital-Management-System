@@ -1,9 +1,11 @@
+import { statusSql } from '@/lib/appointments/time';
+import { secureRoute } from '@/lib/security/api';
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const doktor_id = searchParams.get('doktor_id');
@@ -19,13 +21,7 @@ export async function GET(request: Request) {
         a.appointment_time as saat, 
         
         -- أضفنا ::time لتحويل النص إلى وقت حتى يقبل المقارنة مع CURRENT_TIME
-        CASE 
-          WHEN a.status = 'Bekliyor' AND 
-               (a.appointment_date < CURRENT_DATE OR 
-               (a.appointment_date = CURRENT_DATE AND a.appointment_time::time < CURRENT_TIME))
-          THEN 'Kaçırıldı'
-          ELSE a.status
-        END as durum,
+        ${statusSql} as durum,
 
         a.notes,
         a.doktor_notu,
@@ -33,7 +29,7 @@ export async function GET(request: Request) {
         a.urgency, -- 🌟 1. جلبنا مستوى الاستعجال الذي يحفظه المساعد الذكي
         
         -- 🌟 2. حساب العمر ديناميكياً من تاريخ الميلاد
-        COALESCE(EXTRACT(YEAR FROM age(CURRENT_DATE, p.birth_date)), 0) as yas, 
+        COALESCE(EXTRACT(YEAR FROM age((CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul')::date, p.birth_date)), 0) as yas, 
         
         p.name as hasta
       FROM appointments a
@@ -44,8 +40,9 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result.rows, { status: 200 });
 
-  } catch (error) {
-    console.error("Randevu listesi getirme hatası:", error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json({ message: "Sunucu hatası" }, { status: 500 });
   }
 }
+export const GET = secureRoute('/api/doktor-randevu-listesi', 'GET', handleGET);

@@ -1,0 +1,87 @@
+{
+  "modified": [
+    "lib/security/api.ts",
+    "lib/security/login.ts",
+    "lib/security/session.ts",
+    "app/api/admin/doctors/route.ts",
+    "app/api/admin/hospitals/route.ts",
+    "app/api/ai-ceviri/route.ts",
+    "app/api/ai-rapor/route.ts",
+    "app/api/auth/register/route.ts",
+    "app/api/bildirimler/route.ts",
+    "app/api/cities/route.ts",
+    "app/api/doctor-bildirimler/route.ts",
+    "app/api/doktor-randevu-listesi/route.ts",
+    "app/api/doktor-randevulari/route.ts",
+    "app/api/doktor-saat-ekle/route.ts",
+    "app/api/doktorlar/route.ts",
+    "app/api/hasta-randevulari/route.ts",
+    "app/api/hospitals/nearby/route.ts",
+    "app/api/hospitals/route.ts",
+    "app/api/kayit/route.ts",
+    "app/api/randevu-guncelle/route.ts",
+    "app/api/randevu-hatirlatici/route.ts",
+    "app/api/randevu-iptal/route.ts",
+    "app/api/randevu-olustur/route.ts",
+    "app/api/tahlil-ozeti/route.ts",
+    "app/api/uygun-saatler/route.ts",
+    "app/api/yapay-zeka/route.ts",
+    "app/doktor/aktif-randevular/page.tsx",
+    "app/doktor/arsiv/page.tsx",
+    "app/doktor/page.tsx",
+    "app/doktor/saatlerim/page.tsx",
+    "app/hasta/hasta-gecmis-randevular/page.tsx",
+    "app/hasta/hasta-profil/page.tsx",
+    "app/hasta/hasta-sayfasi/page.tsx",
+    "app/hasta/randevu-al/page.tsx",
+    "app/hasta/randevularim/page.tsx",
+    "app/yonetici/hastane-ekle/page.tsx",
+    "package-lock.json",
+    "package.json",
+    ".env.example"
+  ],
+  "created": [
+    "app/api/patient-profile/route.ts",
+    "deployment/README.md",
+    "deployment/lint-review.json",
+    "deployment/schema-inspection.sql",
+    "deployment/vercel.cron.example.json",
+    "lib/ai/gemini.ts",
+    "lib/ai/pdf.ts",
+    "lib/appointments/reminders.ts",
+    "lib/appointments/service.ts",
+    "lib/appointments/time.ts",
+    "lib/demo/policy.ts",
+    "lib/demo/samples.ts",
+    "lib/validation.ts",
+    "migrations/002_reliability.sql",
+    "migrations/003_demo.sql",
+    "public/demo/synthetic-lab.pdf",
+    "scripts/check-production-build.mjs",
+    "scripts/check-syntax.mjs",
+    "scripts/create-demo-pdf.mjs",
+    "scripts/no-external-services.mjs",
+    "tests/functional.test.mjs",
+    "tests/helpers.mjs",
+    "tests/security.test.mjs",
+    "deployment/phase3-file-changes.json"
+  ],
+  "renamed": [
+    {
+      "from": "scripts/check-production-build.cjs",
+      "to": "scripts/check-production-build.mjs"
+    },
+    {
+      "from": "scripts/check-syntax.cjs",
+      "to": "scripts/check-syntax.mjs"
+    },
+    {
+      "from": "scripts/no-external-services.cjs",
+      "to": "scripts/no-external-services.mjs"
+    },
+    {
+      "from": "tests/security.test.cjs",
+      "to": "tests/security.test.mjs"
+    }
+  ]
+}

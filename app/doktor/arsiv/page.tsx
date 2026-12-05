@@ -1,4 +1,6 @@
 "use client";
+import type { DoctorAppointment } from '@/lib/client-types';
+import { appointmentStatus, appointmentInstant } from '@/lib/appointments/time';
 
 import { jsPDF } from "jspdf";
 import { useState, useEffect } from "react";
@@ -21,17 +23,17 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function RandevuArsivi() {
   const { t ,locale} = useLanguage();
-  const [appointments, setAppointments] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
-  const [isAiGenerating, setIsAiGenerating] = useState(false);
-  const [muayeneNotu, setMuayeneNotu] = useState("");
+  const [selectedAppointment, setSelectedAppointment] = useState<DoctorAppointment | null>(null);
+  
+  
   const [cevrilmisNot, setCevrilmisNot] = useState("");
   const [ceviriYapiliyor, setCeviriYapiliyor] = useState(false);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const activeDoctorName = user.name || "Uzman Doktor"; // اسم افتراضي احترافي بدل Anas
-  const [cevrilmisOzet, setCevrilmisOzet] = useState("");
+  
   const [arsivCevrilmisOzet, setArsivCevrilmisOzet] = useState("");
 const [arsivCeviriliyor, setArsivCeviriliyor] = useState(false);
 
@@ -122,7 +124,7 @@ const aiIleCevir = async () => {
   }
 };
 
-const pdfIndir = (randevu: any) => {
+const pdfIndir = (randevu: DoctorAppointment) => {
   const doc = new jsPDF();
 
   const cleanText = (text: string) => {
@@ -204,76 +206,40 @@ const pdfIndir = (randevu: any) => {
   doc.save(`${rawPdfFilename}_${cleanText(randevu.hasta || 'Hasta')}.pdf`);
 };
 
-const aiIleGelistir = async () => {
-  if (!muayeneNotu.trim()) {
-    alert(t('uyariKisaNotGir') || "Lütfen önce kısa notlar girin.");
-    return;
-  }
 
-  setIsAiGenerating(true);
-  try {
-    const res = await fetch('/api/ai-rapor', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notlar: muayeneNotu })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      setMuayeneNotu(data.rapor); 
-    } else {
-      alert(t('hataAiRaporu') || "AI raporu oluşturulamadı.");
-    }
-  } catch (error) {
-    console.error("AI Hatası:", error);
-  } finally {
-    setIsAiGenerating(false);
-  }
-};
 
 const getInitials = (name: string) => {
   if (!name) return "H";
   return name.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
 };
 
-const filteredAndArchivedAppointments = appointments.filter((app: any) => {
+const filteredAndArchivedAppointments = appointments.filter((app: DoctorAppointment) => {
   if (searchTerm && !app.hasta.toLowerCase().includes(searchTerm.toLowerCase())) return false;
 
   const currentStatus = (app.status || app.durum || "").toString().toLowerCase();
 
-  if (currentStatus.includes('tamamland') || currentStatus.includes('iptal')) return true;
-
-  if (app.tarih) {
-    const randevuTarihi = new Date(app.tarih);
-    const bugun = new Date();
-    
-    const randevuGunu = new Date(randevuTarihi.getFullYear(), randevuTarihi.getMonth(), randevuTarihi.getDate());
-    const bugunGunu = new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate());
-
-    if (randevuGunu < bugunGunu && currentStatus.includes('bekliyor')) return true;
-
-    if (randevuGunu.getTime() === bugunGunu.getTime() && app.saat) {
-      const [randevuSaati, randevuDakikasi] = app.saat.split(':').map(Number);
-      const suAnkiSaat = bugun.getHours();
-      const suAnkiDakika = bugun.getMinutes();
-      
-      const gecenSure = (suAnkiSaat * 60 + suAnkiDakika) - (randevuSaati * 60 + randevuDakikasi);
-      if (currentStatus.includes('bekliyor') && gecenSure > 60) return true;
-    }
+  // 🌟 هنا أضفنا السماح بمرور المواعيد الفائتة
+  if (
+    currentStatus.includes('tamamland') || 
+    currentStatus.includes('iptal') || 
+    currentStatus.includes('kaçırıl') || 
+    currentStatus.includes('kaciril')
+  ) {
+    return true;
   }
-  
-  return false; 
+
+  return appointmentStatus(app.durum || app.status || '', app.tarih, app.saat) !== 'Bekliyor' && app.durum !== '\u0130\u00e7eride';
 });
 
 // Sıralama ayarı
 filteredAndArchivedAppointments.sort((a, b) => {
-  const dateA = new Date(`${a.tarih}T${a.saat || '00:00'}`);
-  const dateB = new Date(`${b.tarih}T${b.saat || '00:00'}`);
+  const dateA = appointmentInstant(a.tarih, a.saat || '00:00');
+  const dateB = appointmentInstant(b.tarih, b.saat || '00:00');
   return dateB.getTime() - dateA.getTime();
 });
 
 // Arşivi günlere göre gruplama
-const groupedArchive = filteredAndArchivedAppointments.reduce((groups: any, app: any) => {
+const groupedArchive = filteredAndArchivedAppointments.reduce((groups: Record<string, DoctorAppointment[]>, app: DoctorAppointment) => {
   const date = app.tarih;
   if (!groups[date]) {
     groups[date] = [];
@@ -356,9 +322,9 @@ const sortedArchiveDates = Object.keys(groupedArchive).sort((a, b) => {
                 </tr>
               </thead>
               <tbody>
-                {groupedArchive[date].map((app: any) => {
-                  const currentStatus = (app.status || app.durum || "").toString().toLowerCase();
-                  const isMissed = currentStatus.includes('bekliyor');
+                {groupedArchive[date].map((app: DoctorAppointment) => {
+                  
+                  
                   const displayStatus = app.durum || app.status || "Tamamlandı";
 
                   return (
@@ -378,29 +344,42 @@ const sortedArchiveDates = Object.keys(groupedArchive).sort((a, b) => {
                           <div>
                             <p className="font-bold text-sm">{app.hasta}</p>
                             <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                              {t(app.poliklinik) || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
+                              {t(app.poliklinik || '') || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
                             </p>
                           </div>
                         </div>
                       </td>
                       
                       <td className="px-6 py-5">
-                        {isMissed ? (
-                          <div className="flex items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-red-500"></span>
-                            <span className="text-xs font-bold text-red-600 uppercase tracking-wider bg-red-500/10 px-3 py-1 rounded-full">
-                              {t('kacirildiEtiketi') || "Kaçırıldı (Gelmedi)"}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-                            <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider bg-emerald-500/10 px-3 py-1 rounded-full">
-                              {t(displayStatus) || displayStatus}
-                            </span>
-                          </div>
-                        )}
-                      </td>
+  {(() => {
+    // 1. توحيد حالة النص لسهولة الفحص
+    const statusText = (displayStatus || "").toString().toLowerCase();
+    
+    // 2. تحديد الألوان حسب الحالة
+    let colorClass = {
+      dot: "bg-emerald-500",
+      bg: "bg-emerald-500/10",
+      text: "text-emerald-600"
+    };
+
+    if (statusText.includes("kaçırıl") || statusText.includes("kaciril")) {
+      colorClass = { dot: "bg-red-500", bg: "bg-red-500/10", text: "text-red-600" };
+    } else if (statusText.includes("iptal")) {
+      colorClass = { dot: "bg-slate-500", bg: "bg-slate-500/10", text: "text-slate-600" };
+    }
+
+    // 3. رسم الواجهة
+    return (
+      <div className="flex items-center gap-2">
+        <span className={`h-2 w-2 rounded-full ${colorClass.dot}`}></span>
+        <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${colorClass.bg} ${colorClass.text}`}>
+          {/* نترجم الحالة، وإذا لم توجد في ملف الترجمة نعرض الكلمة الأساسية */}
+          {t(displayStatus) || displayStatus}
+        </span>
+      </div>
+    );
+  })()}
+</td>
 
                       <td className="px-6 py-5 text-right rounded-r-3xl">
                         <Button 

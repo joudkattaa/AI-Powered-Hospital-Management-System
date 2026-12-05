@@ -1,4 +1,6 @@
 "use client";
+import type { PatientAppointment } from '@/lib/client-types';
+import { appointmentStatus } from '@/lib/appointments/time';
 
 import { useState, useEffect } from "react";
 
@@ -6,21 +8,16 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext"; // Çeviri hook'unu ekledik
 
-import { 
-  CalendarClock, CalendarX, Home, Stethoscope, 
-  MapPin, ChevronRight, FileText, Clock,
-  ArrowLeft,
-  Building2
-} from "lucide-react";
+import { CalendarClock, CalendarX, Stethoscope, ChevronRight, FileText, Clock, ArrowLeft, Building2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
 export default function AktifRandevularim() {
-const [aktifRandevular, setAktifRandevular] = useState<any[]>([]);
+const [aktifRandevular, setAktifRandevular] = useState<PatientAppointment[]>([]);
 const [isLoading, setIsLoading] = useState(true);
-const [seciliRandevu, setSeciliRandevu] = useState<any>(null);
+const [seciliRandevu, setSeciliRandevu] = useState<PatientAppointment | null>(null);
 const router = useRouter();
 const { t } = useLanguage();
 
@@ -34,29 +31,9 @@ useEffect(() => {
         if (res.ok) {
           const data = await res.json();
           
-          const now = new Date();
-          const today = new Date();
-          today.setHours(0, 0, 0, 0); 
-          const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
-
-          const filteredGelecek = data.filter((randevu: any) => {
-            const status = randevu.durum?.toLowerCase();
-            if (status !== 'bekliyor') return false;
-
-            const rDate = new Date(randevu.tarih);
-            rDate.setHours(0, 0, 0, 0);
-            if (rDate < today) return false;
-
-            if (rDate.getTime() === today.getTime()) {
-              const appointmentTimeParts = randevu.saat.split(':'); 
-              const rTotalMinutes = parseInt(appointmentTimeParts[0]) * 60 + parseInt(appointmentTimeParts[1]);
-              
-              return rTotalMinutes >= (currentTotalMinutes - 15);
-            }
-
-            return true;
-          });
-          filteredGelecek.sort((a: any, b: any) => {
+          const filteredGelecek = data.filter((randevu: { durum: string; tarih: string; saat: string }) =>
+            appointmentStatus(randevu.durum, randevu.tarih, randevu.saat) === 'Bekliyor');
+          filteredGelecek.sort((a: PatientAppointment, b: PatientAppointment) => {
             if (a.tarih !== b.tarih) {
               return a.tarih.localeCompare(b.tarih);
             }
@@ -76,8 +53,8 @@ useEffect(() => {
 }, []);
 
 const [isCanceling, setIsCanceling] = useState(false);
-const [userName, setUserName] = useState("");
-const [appointments, setAppointments] = useState<any[]>([]);
+const [userName] = useState("");
+const [, setAppointments] = useState<PatientAppointment[]>([]);
 
 const handleModalIptal = async () => {
   if (!seciliRandevu) return;

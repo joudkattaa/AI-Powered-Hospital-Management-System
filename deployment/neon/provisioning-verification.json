@@ -1,0 +1,1458 @@
+{
+  "phase": "4.2",
+  "result": "passed",
+  "productionChecksReadOnly": true,
+  "checks": [
+    "hospital_db_owner verified TLS",
+    "hospital_db_owner approved target and role",
+    "hospital_app_runtime verified TLS",
+    "hospital_app_runtime approved target and role",
+    "All 12 required tables exist",
+    "Migration owner retains every table",
+    "Exact synthetic record counts, no security test residue",
+    "appointments actual integer identifier type",
+    "cities actual integer identifier type",
+    "doctor_availabilities actual integer identifier type",
+    "doctor_notifications actual integer identifier type",
+    "doctors actual integer identifier type",
+    "hospitals actual integer identifier type",
+    "notifications actual integer identifier type",
+    "patients actual integer identifier type",
+    "appointments minute-precision string type",
+    "doctor_availabilities minute-precision string type",
+    "Profile blood type column",
+    "patients hashed reset token column",
+    "patients timezone-aware reset expiration",
+    "doctors hashed reset token column",
+    "doctors timezone-aware reset expiration",
+    "All created timestamps are timezone aware",
+    "All constraints are validated",
+    "All 12 primary keys",
+    "All seven foreign keys",
+    "All four check constraints",
+    "All six exported unique constraints",
+    "Every exported constraint is preserved",
+    "appointment_reminder_receipts_appointment_id_fkey no orphaned records",
+    "appointments_doctor_id_fkey no orphaned records",
+    "appointments_patient_id_fkey no orphaned records",
+    "doctor_availabilities_doctor_id_fkey no orphaned records",
+    "doctor_notifications_doctor_id_fkey no orphaned records",
+    "fk_doctor_hospital no orphaned records",
+    "notifications_patient_id_fkey no orphaned records",
+    "All 29 indexes are valid and ready",
+    "All security, reliability, demo and compatibility indexes",
+    "Redundant availability index removed, original unique retained",
+    "All eight owned sequences and dependencies",
+    "appointments_id_seq safely follows seeded identifiers",
+    "cities_id_seq safely follows seeded identifiers",
+    "doctor_availabilities_id_seq safely follows seeded identifiers",
+    "doctor_notifications_id_seq safely follows seeded identifiers",
+    "doctors_id_seq safely follows seeded identifiers",
+    "hospitals_id_seq safely follows seeded identifiers",
+    "notifications_id_seq safely follows seeded identifiers",
+    "patients_id_seq safely follows seeded identifiers",
+    "No runtime administrative role attributes",
+    "Runtime has no inherited or assumable role memberships",
+    "appointment_reminder_receipts exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "appointments exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "cities exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "demo_approved_texts exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "doctor_availabilities exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "doctor_notifications exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "doctors exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "hospitals exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "notifications exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "patients exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "security_rate_limits exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "security_sessions exact least-privilege grants; no ALTER/DROP ownership or TRUNCATE",
+    "No schema creation, temp, schema ownership, owner or admin impersonation rights",
+    "Sequence USAGE only where inserts require it; no setval rights",
+    "Pooled runtime timeouts, timezone and read-only validation",
+    "Synthetic patient metadata, approval and no reset secrets",
+    "Synthetic patient private password matches stored bcrypt hash",
+    "Synthetic patient rejects incorrect password",
+    "Synthetic patientExtra metadata, approval and no reset secrets",
+    "Synthetic patientExtra private password matches stored bcrypt hash",
+    "Synthetic patientExtra rejects incorrect password",
+    "Synthetic doctor metadata, approval and no reset secrets",
+    "Synthetic doctor private password matches stored bcrypt hash",
+    "Synthetic doctor rejects incorrect password",
+    "Synthetic doctorExtra metadata, approval and no reset secrets",
+    "Synthetic doctorExtra private password matches stored bcrypt hash",
+    "Synthetic doctorExtra rejects incorrect password",
+    "Prepared environment admin password/hash match (no admin table required)",
+    "Synthetic notes, doctor hospital relationships and slot booking state",
+    "Synthetic completed consultation note exists",
+    "/api/cities expected HTTP 200",
+    "/api/hospitals expected HTTP 200",
+    "Actual patient login handler verifies live stored hash (session/quota writes mocked)",
+    "/api/auth/session expected HTTP 200",
+    "/api/patient-profile expected HTTP 200",
+    "/api/hasta-randevulari expected HTTP 200",
+    "/api/bildirimler expected HTTP 200",
+    "/api/doktorlar expected HTTP 200",
+    "/api/uygun-saatler expected HTTP 200",
+    "/api/hasta-randevulari expected HTTP 403",
+    "/api/admin/doctors expected HTTP 403",
+    "Actual approved doctor login handler verifies live stored hash",
+    "/api/doktor-randevu-listesi expected HTTP 200",
+    "/api/doktor-randevulari expected HTTP 200",
+    "/api/doctor-bildirimler expected HTTP 200",
+    "/api/doktor-randevu-listesi expected HTTP 403",
+    "Actual environment admin login handler with private credentials",
+    "/api/admin/doctors expected HTTP 200",
+    "/api/admin/hospitals expected HTTP 200",
+    "No emails or AI requests during integration verification",
+    "All production record counts unchanged by verification"
+  ],
+  "recordCounts": {
+    "appointment_reminder_receipts": 0,
+    "appointments": 4,
+    "cities": 3,
+    "demo_approved_texts": 0,
+    "doctor_availabilities": 87,
+    "doctor_notifications": 1,
+    "doctors": 2,
+    "hospitals": 2,
+    "notifications": 2,
+    "patients": 2,
+    "security_rate_limits": 0,
+    "security_sessions": 0
+  },
+  "columns": [
+    {
+      "table_name": "appointment_reminder_receipts",
+      "column_name": "appointment_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "appointment_reminder_receipts",
+      "column_name": "patient_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "appointment_reminder_receipts",
+      "column_name": "appointment_date",
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('appointments_id_seq'::regclass)"
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "patient_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "doctor_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "appointment_date",
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "appointment_time",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 5,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "status",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 50,
+      "is_nullable": "NO",
+      "column_default": "'Bekliyor'::character varying"
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "notes",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "ai_ozet",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "doktor_notu",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "appointments",
+      "column_name": "urgency",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 50,
+      "is_nullable": "NO",
+      "column_default": "'Normal'::character varying"
+    },
+    {
+      "table_name": "cities",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('cities_id_seq'::regclass)"
+    },
+    {
+      "table_name": "cities",
+      "column_name": "name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 50,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "demo_approved_texts",
+      "column_name": "text_hash",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "demo_approved_texts",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('doctor_availabilities_id_seq'::regclass)"
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "doctor_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "available_date",
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "available_time",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 5,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "is_booked",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('doctor_notifications_id_seq'::regclass)"
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "doctor_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "title",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "message",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "link",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "is_read",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "doctor_notifications",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('doctors_id_seq'::regclass)"
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 200,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "email",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 254,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "password",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "brans",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 50,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "city",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "hospital",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "status",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 20,
+      "is_nullable": "YES",
+      "column_default": "'PENDING'::character varying"
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "reset_token",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "reset_token_expires",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "tc_no",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 11,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "hospital_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "doctors",
+      "column_name": "reset_token_hash",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('hospitals_id_seq'::regclass)"
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "city",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "address",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "latitude",
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "hospitals",
+      "column_name": "longitude",
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('notifications_id_seq'::regclass)"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "patient_id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "title",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "message",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "is_read",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "patients",
+      "column_name": "id",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('patients_id_seq'::regclass)"
+    },
+    {
+      "table_name": "patients",
+      "column_name": "name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 200,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "tc_no",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 11,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "email",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 254,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "password",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "reset_token",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "reset_token_expires",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "patients",
+      "column_name": "phone",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 20,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "birth_date",
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "city",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "reset_token_hash",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "patients",
+      "column_name": "blood_type",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "security_rate_limits",
+      "column_name": "key_hash",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_rate_limits",
+      "column_name": "hits",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_rate_limits",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_sessions",
+      "column_name": "token_hash",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_sessions",
+      "column_name": "principal_id",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_sessions",
+      "column_name": "role",
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_sessions",
+      "column_name": "credential_version",
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "security_sessions",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "is_nullable": "NO",
+      "column_default": null
+    }
+  ],
+  "constraints": [
+    {
+      "name": "appointment_reminder_receipts_appointment_id_fkey",
+      "table_name": "appointment_reminder_receipts",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id)"
+    },
+    {
+      "name": "appointment_reminder_receipts_pkey",
+      "table_name": "appointment_reminder_receipts",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (appointment_id)"
+    },
+    {
+      "name": "appointments_doctor_id_fkey",
+      "table_name": "appointments",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "appointments_minute_time",
+      "table_name": "appointments",
+      "type": "c",
+      "validated": true,
+      "definition": "CHECK (((appointment_time)::text ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'::text))"
+    },
+    {
+      "name": "appointments_patient_id_fkey",
+      "table_name": "appointments",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "appointments_pkey",
+      "table_name": "appointments",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "cities_name_key",
+      "table_name": "cities",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (name)"
+    },
+    {
+      "name": "cities_pkey",
+      "table_name": "cities",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "demo_approved_texts_pkey",
+      "table_name": "demo_approved_texts",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (text_hash)"
+    },
+    {
+      "name": "availability_minute_time",
+      "table_name": "doctor_availabilities",
+      "type": "c",
+      "validated": true,
+      "definition": "CHECK (((available_time)::text ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'::text))"
+    },
+    {
+      "name": "doctor_availabilities_doctor_id_available_date_available_ti_key",
+      "table_name": "doctor_availabilities",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (doctor_id, available_date, available_time)"
+    },
+    {
+      "name": "doctor_availabilities_doctor_id_fkey",
+      "table_name": "doctor_availabilities",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "doctor_availabilities_pkey",
+      "table_name": "doctor_availabilities",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "doctor_notifications_doctor_id_fkey",
+      "table_name": "doctor_notifications",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "doctor_notifications_pkey",
+      "table_name": "doctor_notifications",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "doctors_email_key",
+      "table_name": "doctors",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "name": "doctors_pkey",
+      "table_name": "doctors",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "doctors_tc_no_key",
+      "table_name": "doctors",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (tc_no)"
+    },
+    {
+      "name": "fk_doctor_hospital",
+      "table_name": "doctors",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (hospital_id) REFERENCES hospitals(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "hospitals_pkey",
+      "table_name": "hospitals",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "notifications_patient_id_fkey",
+      "table_name": "notifications",
+      "type": "f",
+      "validated": true,
+      "definition": "FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "notifications_pkey",
+      "table_name": "notifications",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "patients_email_key",
+      "table_name": "patients",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "name": "patients_pkey",
+      "table_name": "patients",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "patients_tc_no_key",
+      "table_name": "patients",
+      "type": "u",
+      "validated": true,
+      "definition": "UNIQUE (tc_no)"
+    },
+    {
+      "name": "security_rate_limits_hits_check",
+      "table_name": "security_rate_limits",
+      "type": "c",
+      "validated": true,
+      "definition": "CHECK ((hits > 0))"
+    },
+    {
+      "name": "security_rate_limits_pkey",
+      "table_name": "security_rate_limits",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (key_hash)"
+    },
+    {
+      "name": "security_sessions_pkey",
+      "table_name": "security_sessions",
+      "type": "p",
+      "validated": true,
+      "definition": "PRIMARY KEY (token_hash)"
+    },
+    {
+      "name": "security_sessions_role_check",
+      "table_name": "security_sessions",
+      "type": "c",
+      "validated": true,
+      "definition": "CHECK ((role = ANY (ARRAY['PATIENT'::text, 'DOCTOR'::text, 'ADMIN'::text])))"
+    }
+  ],
+  "indexes": [
+    {
+      "table_name": "appointments",
+      "name": "appointment_occupied_slot_unique",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX appointment_occupied_slot_unique ON public.appointments USING btree (doctor_id, appointment_date, appointment_time) WHERE ((status)::text <> 'İptal Edildi'::text)"
+    },
+    {
+      "table_name": "appointment_reminder_receipts",
+      "name": "appointment_reminder_receipts_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX appointment_reminder_receipts_pkey ON public.appointment_reminder_receipts USING btree (appointment_id)"
+    },
+    {
+      "table_name": "appointments",
+      "name": "appointments_doctor_date",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX appointments_doctor_date ON public.appointments USING btree (doctor_id, appointment_date)"
+    },
+    {
+      "table_name": "appointments",
+      "name": "appointments_patient_date",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX appointments_patient_date ON public.appointments USING btree (patient_id, appointment_date)"
+    },
+    {
+      "table_name": "appointments",
+      "name": "appointments_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX appointments_pkey ON public.appointments USING btree (id)"
+    },
+    {
+      "table_name": "cities",
+      "name": "cities_name_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX cities_name_key ON public.cities USING btree (name)"
+    },
+    {
+      "table_name": "cities",
+      "name": "cities_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX cities_pkey ON public.cities USING btree (id)"
+    },
+    {
+      "table_name": "demo_approved_texts",
+      "name": "demo_approved_texts_expiry",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX demo_approved_texts_expiry ON public.demo_approved_texts USING btree (expires_at)"
+    },
+    {
+      "table_name": "demo_approved_texts",
+      "name": "demo_approved_texts_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX demo_approved_texts_pkey ON public.demo_approved_texts USING btree (text_hash)"
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "name": "doctor_availabilities_doctor_id_available_date_available_ti_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctor_availabilities_doctor_id_available_date_available_ti_key ON public.doctor_availabilities USING btree (doctor_id, available_date, available_time)"
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "name": "doctor_availabilities_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctor_availabilities_pkey ON public.doctor_availabilities USING btree (id)"
+    },
+    {
+      "table_name": "doctor_notifications",
+      "name": "doctor_notifications_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctor_notifications_pkey ON public.doctor_notifications USING btree (id)"
+    },
+    {
+      "table_name": "doctors",
+      "name": "doctors_email_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctors_email_key ON public.doctors USING btree (email)"
+    },
+    {
+      "table_name": "doctors",
+      "name": "doctors_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctors_pkey ON public.doctors USING btree (id)"
+    },
+    {
+      "table_name": "doctors",
+      "name": "doctors_reset_token_hash",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctors_reset_token_hash ON public.doctors USING btree (reset_token_hash) WHERE (reset_token_hash IS NOT NULL)"
+    },
+    {
+      "table_name": "doctors",
+      "name": "doctors_tc_no_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX doctors_tc_no_key ON public.doctors USING btree (tc_no)"
+    },
+    {
+      "table_name": "hospitals",
+      "name": "hospitals_city_name_unique",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX hospitals_city_name_unique ON public.hospitals USING btree (city, name)"
+    },
+    {
+      "table_name": "hospitals",
+      "name": "hospitals_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX hospitals_pkey ON public.hospitals USING btree (id)"
+    },
+    {
+      "table_name": "notifications",
+      "name": "notifications_patient_created",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX notifications_patient_created ON public.notifications USING btree (patient_id, created_at)"
+    },
+    {
+      "table_name": "notifications",
+      "name": "notifications_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (id)"
+    },
+    {
+      "table_name": "patients",
+      "name": "patients_email_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX patients_email_key ON public.patients USING btree (email)"
+    },
+    {
+      "table_name": "patients",
+      "name": "patients_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX patients_pkey ON public.patients USING btree (id)"
+    },
+    {
+      "table_name": "patients",
+      "name": "patients_reset_token_hash",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX patients_reset_token_hash ON public.patients USING btree (reset_token_hash) WHERE (reset_token_hash IS NOT NULL)"
+    },
+    {
+      "table_name": "patients",
+      "name": "patients_tc_no_key",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX patients_tc_no_key ON public.patients USING btree (tc_no)"
+    },
+    {
+      "table_name": "security_rate_limits",
+      "name": "security_rate_limits_expiry",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX security_rate_limits_expiry ON public.security_rate_limits USING btree (expires_at)"
+    },
+    {
+      "table_name": "security_rate_limits",
+      "name": "security_rate_limits_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX security_rate_limits_pkey ON public.security_rate_limits USING btree (key_hash)"
+    },
+    {
+      "table_name": "security_sessions",
+      "name": "security_sessions_expiry",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX security_sessions_expiry ON public.security_sessions USING btree (expires_at)"
+    },
+    {
+      "table_name": "security_sessions",
+      "name": "security_sessions_pkey",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE UNIQUE INDEX security_sessions_pkey ON public.security_sessions USING btree (token_hash)"
+    },
+    {
+      "table_name": "security_sessions",
+      "name": "security_sessions_principal",
+      "valid": true,
+      "ready": true,
+      "definition": "CREATE INDEX security_sessions_principal ON public.security_sessions USING btree (role, principal_id)"
+    }
+  ],
+  "sequences": [
+    {
+      "name": "appointments_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "appointments",
+      "column_name": "id"
+    },
+    {
+      "name": "cities_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "cities",
+      "column_name": "id"
+    },
+    {
+      "name": "doctor_availabilities_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "doctor_availabilities",
+      "column_name": "id"
+    },
+    {
+      "name": "doctor_notifications_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "doctor_notifications",
+      "column_name": "id"
+    },
+    {
+      "name": "doctors_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "doctors",
+      "column_name": "id"
+    },
+    {
+      "name": "hospitals_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "hospitals",
+      "column_name": "id"
+    },
+    {
+      "name": "notifications_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "notifications",
+      "column_name": "id"
+    },
+    {
+      "name": "patients_id_seq",
+      "owner": "hospital_db_owner",
+      "table_name": "patients",
+      "column_name": "id"
+    }
+  ],
+  "runtimeTablePermissions": [
+    {
+      "table_name": "appointment_reminder_receipts",
+      "select": true,
+      "insert": true,
+      "update": false,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "appointments",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "cities",
+      "select": true,
+      "insert": false,
+      "update": false,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "demo_approved_texts",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "doctor_availabilities",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "doctor_notifications",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "doctors",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "hospitals",
+      "select": true,
+      "insert": true,
+      "update": false,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "notifications",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "patients",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": false,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "security_rate_limits",
+      "select": true,
+      "insert": true,
+      "update": true,
+      "delete": true,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    },
+    {
+      "table_name": "security_sessions",
+      "select": true,
+      "insert": true,
+      "update": false,
+      "delete": true,
+      "truncate": false,
+      "references": false,
+      "trigger": false,
+      "owner_rights": false
+    }
+  ],
+  "runtimeSettings": {
+    "timezone": "Europe/Istanbul",
+    "timeout": "30s",
+    "lock_timeout": "5s",
+    "idle_timeout": "30s",
+    "read_only": "on"
+  },
+  "appointmentStates": [
+    {
+      "status": "Bekliyor",
+      "count": 2
+    },
+    {
+      "status": "Tamamlandı",
+      "count": 1
+    },
+    {
+      "status": "İptal Edildi",
+      "count": 1
+    }
+  ],
+  "syntheticMedicalNotes": 1,
+  "applicationLiveReads": 28,
+  "sessionAndQuotaWrites": "mocked in memory; no production sessions or quotas created",
+  "demoAccountIds": {
+    "patient": 1,
+    "doctor": 1
+  },
+  "finishedAt": "2026-12-05T14:24:46.992Z"
+}

@@ -1,0 +1,30 @@
+{
+  "result": "passed",
+  "isolatedLocalOnly": true,
+  "remoteConnections": 0,
+  "originalDatabaseConnections": 0,
+  "checks": [
+    "Fresh isolated cluster path",
+    "Export safety allowlist",
+    "PostgreSQL 16 verified",
+    "Applied to scratch only: deployment/neon/000_base.sql",
+    "Applied to scratch only: migrations/001_security.sql",
+    "Applied to scratch only: migrations/002_reliability.sql",
+    "Applied to scratch only: migrations/003_demo.sql",
+    "Applied to scratch only: deployment/neon/004_compatibility.sql",
+    "Synthetic seed imported into scratch only",
+    "Expected synthetic fixture counts",
+    "HH:MM schema and UI format preserved",
+    "Real PostgreSQL concurrency: one booking, nineteen conflicts",
+    "Cancellation history and single-use release",
+    "Rebooking a cancelled slot",
+    "Real PostgreSQL concurrent reminder deduplication",
+    "Persistent PostgreSQL rate limiting",
+    "Actual patient profile UPDATE and session SQL",
+    "Patient portal appointment query",
+    "Doctor portal appointment query",
+    "Availability query compatibility",
+    "Timezone-aware reset expiry storage",
+    "New-session timezone and database timeout defaults"
+  ]
+}

@@ -1,4 +1,6 @@
 "use client";
+import { useStoredUser, useHydrated } from '@/hooks/use-browser-state';
+import type { Notification } from '@/lib/client-types';
 
 import { useState, useEffect, useRef } from "react";
 import { Bell } from "lucide-react";
@@ -7,30 +9,17 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function DoctorNotificationBell() {
-  const [mounted, setMounted] = useState(false);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const mounted = useHydrated();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [doctorId, setDoctorId] = useState<number | null>(null);
+  const storedUser = useStoredUser();
+  const doctorId = storedUser?.id || null;
   
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { t } = useLanguage();
 
   // Doktor ID'sini LocalStorage'dan çekme
-  useEffect(() => {
-    setMounted(true);
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      const role = user.role?.toLowerCase();
-      
-      if (role === "doktor" || role === "doctor" || user.id) {
-        setDoctorId(user.id);
-      }
-    }
-  }, []);
-
-  // Bildirimleri Çekme
   useEffect(() => {
     if (!doctorId) return;
 
@@ -75,7 +64,7 @@ export default function DoctorNotificationBell() {
   };
 
   // Bildirime tıklayınca yönlendirme yapılması
-  const handleNotificationClick = async (notification: any) => {
+  const handleNotificationClick = async (notification: Notification) => {
     if (!notification.is_read) {
       await markAsRead(notification.id);
     }
@@ -105,17 +94,12 @@ export default function DoctorNotificationBell() {
   const getTranslatedMessage = (message: string) => {
     if (!message) return "";
 
-    // 1. حالة حجز موعد جديد
-    // النمط: Bir hasta, 2026-05-23 tarihinde saat 09:00 için randevu oluşturdu.
     const yeniRandevuMatch = message.match(/Bir hasta,\s*(.*?)\s*tarihinde saat\s*(.*?)\s*için/);
     if (yeniRandevuMatch) {
       return (t('yeniRandevuMesaji') || "Bir hasta, {{date}} tarihinde saat {{time}} için randevu oluşturdu.")
         .replace('{{date}}', yeniRandevuMatch[1])
         .replace('{{time}}', yeniRandevuMatch[2]);
     }
-
-    // 2. حالة إلغاء الموعد
-    // النمط: Sara Hastamız , 2026-05-21 tarihindeki saat 09:30 randevusunu iptal etti...
     const iptalMatch = message.match(/(.*?)\s*Hastamız\s*,\s*(.*?)\s*tarihindeki saat\s*(.*?)\s*randevusunu iptal etti/);
     if (iptalMatch) {
       return (t('randevuIptalMesaji') || "{{name}} adlı hastamız, {{date}} tarihindeki saat {{time}} randevusunu iptal etti.")
@@ -138,7 +122,6 @@ export default function DoctorNotificationBell() {
       >
         <Bell className="h-6 w-6 text-slate-500" />
         {unreadCount > 0 && (
-          /* دعم اليمين لليسار للنقطة الحمراء + تغيير لون الحدود لتناسب الخلفية الديناميكية */
           <span className="absolute top-1 right-1 rtl:left-1 rtl:right-auto flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-background shadow-sm animate-bounce">
             {unreadCount}
           </span>
@@ -146,10 +129,8 @@ export default function DoctorNotificationBell() {
       </Button>
 
       {isOpen && (
-        /* دعم اليمين لليسار + استخدام bg-card و border-border للتأقلم التلقائي مع الوضع الليلي */
         <div className="absolute right-0 rtl:left-0 rtl:right-auto mt-3 w-80 bg-card text-card-foreground rounded-2xl shadow-2xl border border-border z-[999] overflow-hidden transition-all animate-in fade-in slide-in-from-top-2 duration-200">
           
-          {/* ترويسة الإشعارات (Header) */}
           <div className="p-4 bg-muted/40 border-b border-border flex justify-between items-center">
             <h3 className="font-black text-foreground text-sm">
               {t('doktorBildirimleriBaslik') || "Doktor Bildirimleri"}
@@ -172,7 +153,6 @@ export default function DoctorNotificationBell() {
                 <div 
                   key={n.id} 
                   onClick={() => handleNotificationClick(n)}
-                  /* إذا كان الإشعار غير مقروء، نعطيه خلفية شفافة من اللون الأساسي (bg-primary/5) ليتناسب مع أي وضع */
                   className={`p-4 border-b border-border cursor-pointer hover:bg-muted/50 transition-all ${
                     !n.is_read ? 'bg-primary/5' : 'opacity-70'
                   }`}

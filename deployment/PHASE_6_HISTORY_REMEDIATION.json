@@ -1,0 +1,42 @@
+{
+  "result": "passed",
+  "backupPath": "C:\\Users\\Joud\\Desktop\\bitirmeProjesi\\WebSitesi\\hastane-randevu-sistemi\\secrets\\history-remediation\\backup",
+  "cleanedPath": "C:\\Users\\Joud\\Desktop\\bitirmeProjesi\\WebSitesi\\hastane-randevu-sistemi\\secrets\\history-remediation\\cleaned",
+  "historicalCredentialCategories": [
+    "SMTP password",
+    "local PostgreSQL password",
+    "retired client-side admin username/password"
+  ],
+  "rewrittenBlobs": 5,
+  "scannedHistoricalBlobs": 151,
+  "historyFindings": [],
+  "legitimateCommitsBefore": 5,
+  "legitimateCommitsAfter": 5,
+  "omittedPrivateFiles": 12,
+  "currentSourceByteParity": true,
+  "originalWorkingFilesAndGitRefsUnchanged": true,
+  "originalDatabaseAccessed": false,
+  "neonAccessed": false,
+  "pushed": false,
+  "deployed": false,
+  "validation": {
+    "automatedTests": {
+      "passed": 64,
+      "failed": 0
+    },
+    "eslint": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "typescript": "passed",
+    "syntaxDiagnostics": 0,
+    "productionBuild": "passed with external services blocked"
+  },
+  "initialValidationIssue": "One temporary .next file collided with concurrent build cleanup; full sequential rerun passed without test/source changes.",
+  "buildWarning": "Nested clone caused Next.js workspace-root inference warning; build passed. Use an independent top-level release checkout before publishing.",
+  "backupContainsRetiredSecrets": true,
+  "backupAccess": "Windows workspace owner and SYSTEM only",
+  "originalApplicationFilesByteIdentical": 111,
+  "verifiedPrivateEnvPathsAbsent": true,
+  "scopeLimitation": "Pattern/known-secret and schema safety scans; external hosting caches, clones and logs are outside this local audit."
+}

@@ -1,24 +1,20 @@
 "use client";
+import type { DoctorAppointment } from '@/lib/client-types';
+import { appointmentStatus, todayInIstanbul } from '@/lib/appointments/time';
 
 import { useState, useEffect } from "react";
 import { jsPDF } from "jspdf";
 import Link from "next/link";
-import { 
-  CalendarDays, Search, CheckCircle2, ClipboardList, 
-  User, Activity, ChevronRight, Stethoscope, Clock, FileText, UserCircle,
-  Sparkles,
-  Languages,
-  Download
-} from "lucide-react";
+import { CalendarDays, Search, CheckCircle2, ClipboardList, User, Activity, Stethoscope, Clock, FileText, UserCircle, Sparkles, Languages, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"; 
 
 export default function DoktorPaneli() {
-  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
-  const [appointments, setAppointments] = useState<any[]>([]);
-  const [aiOzetGoster, setAiOzetGoster] = useState<any>(null);
+  const [selectedAppointment, setSelectedAppointment] = useState<DoctorAppointment | null>(null);
+  const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
+  const [aiOzetGoster, setAiOzetGoster] = useState<DoctorAppointment | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [muayeneNotu, setMuayeneNotu] = useState("");
   const [userName, setUserName] = useState("");
@@ -69,7 +65,7 @@ const anaSayfaOzetiCevir = async () => {
   }
 };
   
-const pdfIndir = (randevu: any) => {
+const pdfIndir = (randevu: DoctorAppointment) => {
   const doc = new jsPDF();
   const cleanText = (text: string) => {
     return text ? text.replace(/\*\*/g, '')
@@ -268,7 +264,7 @@ const isArabic = t('kapat') === 'إغلاق';
 const isEnglish = t('kapat') === 'Close';
 const yerelDilKodu = isArabic ? 'ar-EG' : isEnglish ? 'en-US' : 'tr-TR';
 
-const bugununTarihi = new Intl.DateTimeFormat(yerelDilKodu, {
+const bugununTarihi = new Intl.DateTimeFormat(yerelDilKodu, { timeZone: 'Europe/Istanbul',
   day: 'numeric', month: 'long', year: 'numeric', weekday: 'long'
 }).format(new Date());
 
@@ -417,32 +413,11 @@ const getInitials = (name: string) => {
         <tbody>
           {appointments
             // 1. أولاً: نقوم بفلترة مواعيد اليوم فقط (هذا الكود كان موجوداً لديكِ)
-            .filter((app: any) => {
-              const today = new Date();
-              const yyyy = today.getFullYear();
-              const mm = String(today.getMonth() + 1).padStart(2, '0');
-              const dd = String(today.getDate()).padStart(2, '0');
-              const bugunKesin = `${yyyy}-${mm}-${dd}`;
-
-              if (app.tarih !== bugunKesin) return false;
-
-              const currentStatus = (app.durum || "").toLowerCase();
-              if (currentStatus.includes('tamamland') || currentStatus.includes('i̇çeride')) return true;
-
-              if (app.saat && currentStatus.includes('bekliyor')) {
-                const [randevuSaati, randevuDakikasi] = app.saat.split(':').map(Number);
-                const suAn = new Date();
-                const suAnkiDakikaToplam = suAn.getHours() * 60 + suAn.getMinutes();
-                const randevuDakikaToplam = randevuSaati * 60 + randevuDakikasi;
-                const gecenSure = suAnkiDakikaToplam - randevuDakikaToplam;
-
-                if (gecenSure > 60) return false;
-              }
-
-              return true; 
+            .filter((app: DoctorAppointment) => {
+              return app.tarih === todayInIstanbul() && appointmentStatus(app.durum, app.tarih, app.saat) !== 'Ka\u00e7\u0131r\u0131ld\u0131';
             })
             // 🌟 2. ثانياً: الترتيب الذكي (العاجل وكبار السن أولاً) - هذا ما أضفناه
-            .sort((a: any, b: any) => {
+            .sort((a: DoctorAppointment, b: DoctorAppointment) => {
               const acilA = a.urgency === 'Yüksek' ? 1 : 0;
               const acilB = b.urgency === 'Yüksek' ? 1 : 0;
               if (acilA !== acilB) return acilB - acilA;
@@ -454,7 +429,7 @@ const getInitials = (name: string) => {
               return a.saat?.localeCompare(b.saat);
             })
             // 3. ثالثاً: عرض الكروت مع الشارات
-            .map((app: any) => (
+            .map((app: DoctorAppointment) => (
               <tr key={app.id} className={`bg-muted/30 hover:bg-muted/80 transition-all rounded-3xl group ${app.urgency === 'Yüksek' ? 'border-l-4 border-l-red-500' : ''}`}>
                 <td className="px-6 py-5 font-black text-foreground tabular-nums text-lg rounded-l-3xl">
                   <div className="flex flex-col"> 
@@ -494,7 +469,7 @@ const getInitials = (name: string) => {
                         )}
                       </div>
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">
-                        {t('poliklinikKisa') || "Pol"}: {t(app.poliklinik) || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
+                        {t('poliklinikKisa') || "Pol"}: {t(app.poliklinik || '') || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
                         {/* يمكنك عرض العمر هنا أيضاً إذا أردت: | Yaş: {app.yas} */}
                       </p>
                     </div>

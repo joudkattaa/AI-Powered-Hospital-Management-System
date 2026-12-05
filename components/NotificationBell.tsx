@@ -1,30 +1,20 @@
 "use client";
+import { useStoredUser, useHydrated } from '@/hooks/use-browser-state';
+import type { Notification } from '@/lib/client-types';
 
 import { useState, useEffect, useRef } from "react";
-import { Bell, CheckCircle2 } from "lucide-react";
+import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext"; // إضافة الترجمة
 
 export default function NotificationBell() {
-  const [mounted, setMounted] = useState(false); // لحل مشكلة Next.js Hydration
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const mounted = useHydrated(); // لحل مشكلة Next.js Hydration
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [patientId, setPatientId] = useState<number | null>(null);
+  const storedUser = useStoredUser();
+  const patientId = storedUser?.id || null;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage(); // تهيئة دالة الترجمة
-
-  useEffect(() => {
-    setMounted(true); // تأكيد أن المكون اشتغل في المتصفح
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      // فحص مرن للـ Role (يقبل كل الاحتمالات)
-      const role = user.role?.toLowerCase();
-      if (role === "hasta" || role === "patient" || user.id) {
-        setPatientId(user.id);
-      }
-    }
-  }, []);
 
   useEffect(() => {
     if (!patientId) return;

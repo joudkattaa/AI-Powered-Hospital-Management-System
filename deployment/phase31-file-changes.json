@@ -1,0 +1,49 @@
+{
+  "modified": [
+    "app/auth/doktor-kayit/page.tsx",
+    "app/auth/giris/page.tsx",
+    "app/auth/hasta-giris/page.tsx",
+    "app/auth/hasta-kayit/page.tsx",
+    "app/auth/hasta-sifre-unuttum/page.tsx",
+    "app/auth/hasta-sifre-yenile/page.tsx",
+    "app/auth/sifre-unuttum/page.tsx",
+    "app/auth/sifre-yenile/page.tsx",
+    "app/doktor/PortalLayout.tsx",
+    "app/doktor/aktif-randevular/page.tsx",
+    "app/doktor/arsiv/page.tsx",
+    "app/doktor/page.tsx",
+    "app/doktor/profil/page.tsx",
+    "app/doktor/saatlerim/page.tsx",
+    "app/hasta/PortalLayout.tsx",
+    "app/hasta/doktor-notlari/page.tsx",
+    "app/hasta/hasta-gecmis-randevular/page.tsx",
+    "app/hasta/hasta-profil/page.tsx",
+    "app/hasta/hasta-sayfasi/page.tsx",
+    "app/hasta/randevu-al/page.tsx",
+    "app/hasta/randevularim/page.tsx",
+    "app/yonetici/yonetici-sayfasi/page.tsx",
+    "components/DoctorNotificationBell.tsx",
+    "components/HospitalMap.tsx",
+    "components/NotificationBell.tsx",
+    "components/Sidebar.jsx",
+    "context/LanguageContext.tsx",
+    "hooks/use-theme.tsx",
+    "lib/translations.ts",
+    "deployment/lint-review.json"
+  ],
+  "created": [
+    "hooks/use-browser-state.ts",
+    "lib/client-types.ts",
+    "tests/client-state.test.mjs",
+    "deployment/phase31-file-changes.json"
+  ],
+  "verification": {
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "typeScript": "passed",
+    "syntax": "passed",
+    "existingTests": 43,
+    "addedClientStateTests": 5,
+    "productionBuild": "passed with external services blocked"
+  }
+}

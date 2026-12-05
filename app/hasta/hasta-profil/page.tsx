@@ -1,14 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+
 import { useRouter } from "next/navigation";
-import { 
-  User, Mail, Home, Phone, Calendar, Hash, Droplet, 
-  ShieldCheck, Edit3, Save, X, Loader2,
-  MapPin,
-  ArrowLeft
-} from "lucide-react";
+import { User, Mail, Phone, Calendar, Hash, Droplet, ShieldCheck, Edit3, Save, Loader2, MapPin, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,9 +28,12 @@ export default function ProfilSayfasi() {
   });
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      const userData = JSON.parse(storedUser);
+    let active = true;
+    fetch('/api/patient-profile').then(async response => {
+      if (!response.ok) throw new Error('Profil okunamad\u0131.');
+      const { user: userData } = await response.json();
+      if (!active) return;
+      localStorage.setItem('user', JSON.stringify(userData));
       let formattedDate = "";
       const rawDate = userData.birth_date || userData.birthDate;
       if (rawDate) {
@@ -51,7 +49,8 @@ export default function ProfilSayfasi() {
         city: userData.city || "",  
         bloodType: userData.blood_type || userData.bloodType || "---",
       }));
-    }
+    }).catch(() => { if (active) alert('Profil okunamadı. Lütfen tekrar deneyiniz.'); });
+    return () => { active = false; };
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -62,21 +61,18 @@ export default function ProfilSayfasi() {
     setLoading(true);
     setSuccess("");
     
-    setTimeout(() => {
-      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-      storedUser.name = formData.name;
-      storedUser.email = formData.email;
-      storedUser.phone = formData.phone;
-      storedUser.birth_date = formData.birthDate;
-      storedUser.city = formData.city;
-      storedUser.blood_type = formData.bloodType;
-      
-      localStorage.setItem("user", JSON.stringify(storedUser));
-      setLoading(false);
+    try {
+      const response = await fetch('/api/patient-profile', { method: 'PUT',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Profil kaydedilemedi.');
+      localStorage.setItem('user', JSON.stringify(data.user));
       setIsEditing(false);
       setSuccess(t('profilGuncellendiSuccess') || "Bilgileriniz başarıyla güncellendi!");
-      setTimeout(() => setSuccess(""), 3000);
-    }, 1000);
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (error: unknown) {
+      alert(error instanceof Error ? error.message : 'Profil kaydedilemedi.');
+    } finally { setLoading(false); }
   };
 
   return (

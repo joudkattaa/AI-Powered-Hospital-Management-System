@@ -1,0 +1,62 @@
+{
+  "phase": "4.1",
+  "schemaImported": false,
+  "migrationsExecuted": false,
+  "checks": [
+    "Empty public application schema verified",
+    "SQL-created role with no administrative flags or inherited memberships",
+    "No role memberships, including neon_superuser",
+    "Create public table: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Create schema: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Create temporary table: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Create role: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Impersonate database owner: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Impersonate Neon administrator: rejected (XX000), rolled back; runtime identity and no admin membership verified",
+    "Alter public schema: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Drop public schema: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Alter database defaults: rejected (42501), rolled back; runtime identity and no admin membership verified",
+    "Application schema remains empty after all probes",
+    "NEON_EXPECTED_HOST pinned and NEON_POOLED_URL uses the runtime role",
+    ".env and .env.local unchanged",
+    "Server-reported branch ID pinned privately for future import",
+    "Private configuration ACL restricted to workspace owner, execution account and SYSTEM"
+  ],
+  "target": {
+    "projectId": "mute-glitter-75249598",
+    "branchId": "br-round-cloud-bhzdddak",
+    "configuredBranchName": "production",
+    "branchNameIndependentlyVerified": false,
+    "database": "hospital_db",
+    "postgres": 16,
+    "regionFromVerifiedHostname": "eu-central-1"
+  },
+  "directTls": {
+    "protocol": "TLSv1.3",
+    "verifiedCertificate": true,
+    "cipher": "TLS_AES_256_GCM_SHA384"
+  },
+  "pooledTls": {
+    "protocol": "TLSv1.3",
+    "verifiedCertificate": true,
+    "cipher": "TLS_AES_256_GCM_SHA384"
+  },
+  "runtimeRole": "hospital_app_runtime",
+  "roleFlags": {
+    "rolsuper": false,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolinherit": false,
+    "rolreplication": false,
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolconnlimit": 10
+  },
+  "effectivePrivileges": {
+    "connect": true,
+    "create_schema": false,
+    "temp": false,
+    "schema_usage": true,
+    "schema_create": false
+  },
+  "result": "passed"
+}

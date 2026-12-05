@@ -43,8 +43,11 @@ export default function HastaneEkle() {
     if (res.ok) {
       setFormData({ name: "", city: "", address: "" });
       alert("Hastane başarıyla eklendi ✅");
+    } else {
+      const data = await res.json();
+      alert(data.message || 'Hastane kaydedilemedi.');
     }
-  } catch (error) {
+  } catch {
     alert("Hata oluştu ❌");
   } finally {
     setSaving(false);

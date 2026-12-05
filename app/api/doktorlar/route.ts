@@ -1,9 +1,10 @@
+import { secureRoute } from '@/lib/security/api';
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export const dynamic = 'force-dynamic'; 
 
-export async function GET() {
+async function handleGET() {
   try {
     // نجلب فقط الأطباء المقبولين في النظام 
     const result = await pool.query(`
@@ -19,8 +20,9 @@ export async function GET() {
     `);
     return NextResponse.json(result.rows, { status: 200 });
 
-  } catch (error) {
-    console.error("Doktorları getirme hatası:", error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json({ message: "Sunucu hatası, doktorlar yüklenemedi." }, { status: 500 });
   }
 }
+export const GET = secureRoute('/api/doktorlar', 'GET', handleGET);

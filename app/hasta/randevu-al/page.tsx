@@ -1,18 +1,13 @@
 "use client";
+import type { AvailableDoctor, AssistantMessage } from '@/lib/client-types';
+import { todayInIstanbul, appointmentInstant } from '@/lib/appointments/time';
 
-import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
+
 import { useRouter } from "next/navigation";
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { 
-  Navigation,Stethoscope, MapPin, Sparkles, ChevronRight, ArrowLeft, 
-  Bot,Home, Building2, User, CalendarDays, Clock, CheckCircle2, Map, Loader2,
-  CalendarPlus,
-  FileText,History,
-  UploadCloud
-  
-} from "lucide-react";
+import { Stethoscope, MapPin, Sparkles, ChevronRight, ArrowLeft, Bot, Building2, CalendarDays, Clock, CheckCircle2, Loader2, CalendarPlus, FileText, History, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,14 +21,14 @@ const HospitalMap = dynamic(() => import('@/components/HospitalMap'), {
   });
 export default function RandevuAl() {
   const [aktifAdim, setAktifAdim] = useState<"secim" | "konum" | "asistan" | "poliklinik" | "">("secim");
-  const [dbDoktorlar, setDbDoktorlar] = useState<any[]>([]);
-  const [iller, setIller] = useState<string[]>([]);
-  const [poliklinikler, setPoliklinikler] = useState<string[]>([]);
+  const [dbDoktorlar, setDbDoktorlar] = useState<AvailableDoctor[]>([]);
+  const [, setIller] = useState<string[]>([]);
+  const [, setPoliklinikler] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const [secilenIl, setSecilenIl] = useState("");
+  const [, setSecilenIl] = useState("");
   const [secilenPoliklinik, setSecilenPoliklinik] = useState("");
-  const [secilenDoktor, setSecilenDoktor] = useState<any>(null);
+  const [secilenDoktor, setSecilenDoktor] = useState<AvailableDoctor | null>(null);
   const [secilenTarih, setSecilenTarih] = useState("");
   const [secilenSaat, setSecilenSaat] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,27 +37,9 @@ export default function RandevuAl() {
   const [tahlilDosyasi, setTahlilDosyasi] = useState<File | null>(null);
   const searchParams = useSearchParams();
   const hospitalNameFromUrl = searchParams.get('hospitalName');
-  const [hastaneler, setHastaneler] = useState([]);
   const [hastaAciliyet, setHastaAciliyet] = useState("Normal");
 
-const konumAfsinaGoreFiltrele = async () => {
-  // 1. محاولة سحب البيانات المخزنة مسبقاً في الـ LocalStorage بلمح البصر
-  const cachedHastaneler = localStorage.getItem("yakinHastaneler");
-  
-  if (cachedHastaneler) {
-    setHastaneler(JSON.parse(cachedHastaneler));
-  } else {
-    // 2. خطة احتياطية (Fallback): نطلبها مباشرة من الـ API 
-    try {
-      // 🌟 التعديل هنا: استخدام المسار الإنجليزي الصحيح لمشروعك
-      const response = await fetch('/api/hospitals'); 
-      const data = await response.json();
-      setHastaneler(data);
-    } catch (error) {
-      console.error("Hastaneler getirilirken hata oluştu:", error);
-    }
-  }
-};
+
 
   const { t ,locale} = useLanguage();
 
@@ -78,7 +55,7 @@ useEffect(() => {
 
 const [asistanInput, setAsistanInput] = useState("");
 const [isAsistanLoading, setIsAsistanLoading] = useState(false);
-const [asistanMessages, setAsistanMessages] = useState<any[]>([
+const [asistanMessages, setAsistanMessages] = useState<AssistantMessage[]>([
   {
     role: "assistant",
     content: t('asistanKarsilamaMsg') || "Merhaba! Şikayetlerinizi kısaca yazın, sizi en doğru polikliniğe yönlendireyim. 🩺",
@@ -102,10 +79,10 @@ useEffect(() => {
       if (res.ok) {
         const data = await res.json();
         setDbDoktorlar(data);
-        const uniqueIller = Array.from(new Set(data.map((d: any) => d.sehir))).filter(Boolean) as string[];
+        const uniqueIller = Array.from(new Set(data.map((d: AvailableDoctor) => d.sehir))).filter(Boolean) as string[];
         setIller(uniqueIller.sort((a, b) => a.localeCompare(b, 'tr')));
 
-        const uniquePol = Array.from(new Set(data.map((d: any) => d.poliklinik))).filter(Boolean) as string[];
+        const uniquePol = Array.from(new Set(data.map((d: AvailableDoctor) => d.poliklinik))).filter(Boolean) as string[];
         setPoliklinikler(uniquePol.sort((a, b) => a.localeCompare(b, 'tr')));
       }
     } catch (error) {
@@ -182,6 +159,7 @@ const handleGeriDon = () => {
   }
 };
 const handleRandevuOnayla = async () => {
+  if (!secilenDoktor) return;
   setIsSubmitting(true);
   
   try {
@@ -215,11 +193,11 @@ if ((hastaNotu && hastaNotu.trim() !== "") || tahlilDosyasi) {
       const aiData = await aiRes.json();
       aiOzet = aiData.summary; 
     } else {
-      aiOzet = t('hataAiOzetiOlusturulamadi') || "AI özeti oluşturulamadı, ancak bilgiler iletildi.";
+      throw new Error(t('hataAiOzetiOlusturulamadi') || "Analiz tamamlanamad\u0131. L\u00fctfen tekrar deneyiniz.");
     }
   } catch (e) {
     console.error("AI Servis Hatası:", e);
-    aiOzet = t('hataAiServisineUlasilamadi') || "AI servisine ulaşılamadı.";
+    throw e;
   }
 }
 
@@ -258,7 +236,7 @@ const res = await fetch('/api/randevu-olustur', {
       alert(t('hataRandevuOlusturulurken') || "Randevu oluşturulurken bir hata oluştu.");
     }
   } catch (error) {
-    console.error("Hata:", error);
+    alert(error instanceof Error ? error.message : 'Analiz tamamlanamad\u0131.');
   } finally {
     setIsSubmitting(false);
   }
@@ -302,12 +280,12 @@ const handleAsistanSend = async () => {
 
     if (res.ok) {
       const data = await res.json();
-      let reply = data.reply; 
+      const reply: string = data.reply; 
 
       const clinicMatch = reply.match(/\[POLIKLINIK:\s*(.*?)\]/);
       const suggestedClinic = clinicMatch ? clinicMatch[1] : "";
       const urgencyMatch = reply.match(/\[ACILIYET:\s*(.*?)\]/);
-const urgencyLevel = urgencyMatch ? urgencyMatch[1] : "Normal";
+const urgencyLevel = urgencyMatch ? urgencyMatch[1] : "";
 
 // 🌟 أضيفي هذا السطر لنرى هل التقط كلمة Yüksek أم لا
 console.log("🚨 الذكاء الاصطناعي يقول الاستعجال هو:", urgencyLevel); 
@@ -333,19 +311,21 @@ setHastaAciliyet(urgencyLevel);
     else {
       setAsistanMessages((prev) => [...prev, { role: "assistant", content: t('asistanBaglantiHatasi') || "Üzgünüm, şu an bağlantı kuramıyorum." }]);
     }
-  } catch (error) {
+  } catch {
     setAsistanMessages((prev) => [...prev, { role: "assistant", content: t('asistanGenelHata') || "Bir hata oluştu." }]);
   } finally {
     setIsAsistanLoading(false);
   }
 };
 
+const welcomeMessage = useEffectEvent(() => t('asistanKarsilamaMsg') || "Merhaba! Şikayetlerinizi kısaca yazın, sizi en doğru polikliniğe yönlendireyim. 🩺");
+
 useEffect(() => {
   if (aktifAdim === "asistan") {
     setAsistanMessages([
       {
         role: "assistant",
-        content: t('asistanKarsilamaMsg') || "Merhaba! Şikayetlerinizi kısaca yazın, sizi en doğru polikliniğe yönlendireyim. 🩺",
+        content: welcomeMessage(),
       },
     ]);
     setAsistanInput("");
@@ -578,7 +558,7 @@ useEffect(() => {
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1 mb-2 block">{t('randevuTarihiEtiketi') || "Randevu Tarihi"}</label>
                 <div className="relative group">
                   <CalendarDays className="absolute left-4 top-1/2 -translate-y-1/2 text-primary" size={20} />
-                  <Input type="date" value={secilenTarih} onChange={(e) => { setSecilenTarih(e.target.value); setSecilenSaat(""); }} min={new Date().toISOString().split('T')[0]} className="h-14 rounded-2xl pl-12 pr-4 bg-background border-primary/30 focus-visible:ring-primary font-bold text-foreground cursor-pointer" />
+                  <Input type="date" value={secilenTarih} onChange={(e) => { setSecilenTarih(e.target.value); setSecilenSaat(""); }} min={todayInIstanbul()} className="h-14 rounded-2xl pl-12 pr-4 bg-background border-primary/30 focus-visible:ring-primary font-bold text-foreground cursor-pointer" />
                 </div>
               </div>
               <div>
@@ -597,18 +577,7 @@ useEffect(() => {
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 h-48 overflow-y-auto scrollbar-thin pr-2">
                     {(() => {
                       const guncelSaatler = uygunSaatler.filter((saat) => {
-                        const bugun = new Date().toISOString().split('T')[0];
-                        if (secilenTarih > bugun) return true;   
-                        if (secilenTarih === bugun) {
-                          const simdi = new Date();
-                          const suAnkiSaat = simdi.getHours();
-                          const suAnkiDakika = simdi.getMinutes();
-                          const [dilimSaat, dilimDakika] = saat.split(':').map(Number);
-                          const slotDakikaToplami = dilimSaat * 60 + dilimDakika;
-                          const suAnkiDakikaToplami = suAnkiSaat * 60 + suAnkiDakika;
-                          return slotDakikaToplami > suAnkiDakikaToplami;
-                        }
-                        return false; 
+                        return appointmentInstant(secilenTarih, saat).getTime() > Date.now();
                       });
                       if (guncelSaatler.length === 0) {
                         return (
@@ -761,7 +730,7 @@ useEffect(() => {
                 </div>
                 <Button 
                   onClick={() => {
-                    setSecilenPoliklinik(msg.suggestedClinic); 
+                    setSecilenPoliklinik(msg.suggestedClinic || ''); 
                     setAktifAdim("poliklinik");
                     setSecilenDoktor(null);
                   }}

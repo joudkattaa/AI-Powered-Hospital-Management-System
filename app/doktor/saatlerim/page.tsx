@@ -1,4 +1,5 @@
 "use client";
+import { todayInIstanbul } from '@/lib/appointments/time';
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -13,17 +14,11 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const STANDART_SAATLER = [
   "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", 
-  "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00"
+  "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
 ];
 
 // Yerel saati hassas ayarlayan yardımcı fonksiyon
-const getLocalToday = () => {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+const getLocalToday = todayInIstanbul;
 
 export default function CalismaSaatlerim() {
   const [doktorId, setDoktorId] = useState<number | null>(null);
@@ -70,7 +65,7 @@ export default function CalismaSaatlerim() {
         } else {
           setDoluSaatler([]);
         }
-      } catch (error) {
+      } catch {
         setOrijinalSaatler([]);
         setSeciliSaatler([]);
         setDoluSaatler([]);
@@ -136,7 +131,7 @@ export default function CalismaSaatlerim() {
       setOrijinalSaatler(guncelTumSaatler);
       setSeciliSaatler([]); 
       
-    } catch (error) {
+    } catch {
       setMesaj({ tip: "hata", metin: t('hataSaatlerKaydedilirken') || "Saatler kaydedilirken bir hata oluştu." });
     } finally {
       setIsLoading(false);

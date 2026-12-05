@@ -1,18 +1,19 @@
 "use client";
+import { useStoredUser, useHydrated } from '@/hooks/use-browser-state';
+import type { BrowserUser } from '@/lib/client-types';
 
-import React, { useEffect, useState } from 'react';
-import { 
-  UserCircle, Mail, MapPin, Award, 
-  Clock, Edit3, Activity, Stethoscope, IdCard, Building, Globe, 
-  ChevronLeft
-} from 'lucide-react';
+import React from 'react';
+import { UserCircle, Mail, Award, Clock, Activity, Stethoscope, IdCard, Building, Globe, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function DoktorProfil() {
   const { t } = useLanguage();
-  const [userData, setUserData] = useState({
+  const cachedUser = useStoredUser();
+  const hydrated = useHydrated();
+  const storedUser: Partial<BrowserUser> = cachedUser || {};
+  const userData = !hydrated ? {
     name: "...",
     email: "...",
     tcNo: "...",
@@ -21,12 +22,7 @@ export default function DoktorProfil() {
     hastaneAdresi: "...",
     uzmanlik: "...",
     ulke: "Türkiye"
-  });
-
-  useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-    
-    setUserData({
+  } : {
       name: storedUser.name || t('drIsimsizFallback') || "Dr. İsimsiz",
       email: storedUser.email || t('emailBulunamadiFallback') || "Email bulunamadı",
       tcNo: storedUser.tc_no || t('tcBulunamadiFallback') || "TC bulunamadı", 
@@ -35,8 +31,7 @@ export default function DoktorProfil() {
       hastaneAdresi: storedUser.city || t('sehirBulunamadiFallback') || "Şehir bilgisi bulunamadı.",
       uzmanlik: storedUser.brans ? (t(storedUser.brans) || storedUser.brans) : (t('belirtilmemisFallback') || "Belirtilmemiş"),
       ulke: t('varsayilanUlke') || "Türkiye"
-    });
-  }, [t]);
+    };
 
   return (
     <div className="p-6 md:p-10 space-y-8 animate-in fade-in duration-700 max-w-7xl mx-auto pb-32">

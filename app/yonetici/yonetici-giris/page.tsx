@@ -14,19 +14,24 @@ export default function YoneticiGiris() {
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    setTimeout(() => {
-      if (formData.username === "synthetic-retired-admin-password" && formData.password === "synthetic-retired-admin-password") {
-        router.push("/yonetici/yonetici-sayfasi");
-      } else {
-        setError("Kullanıcı adı veya şifre hatalı!");
-        setLoading(false);
-      }
-    }, 1500);
+    try {
+      const response = await fetch('/api/auth/admin-login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!response.ok) throw new Error('Kullanıcı adı veya şifre hatalı!');
+      localStorage.removeItem('user');
+      router.push('/yonetici/yonetici-sayfasi');
+      router.refresh();
+    } catch {
+      setError('Kullanıcı adı veya şifre hatalı!');
+      setLoading(false);
+    }
   };
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 relative overflow-hidden transition-colors duration-500">
@@ -70,7 +75,7 @@ export default function YoneticiGiris() {
                 type="text" 
                 required
                 className="w-full bg-background/50 border border-input rounded-xl py-2 pl-12 pr-4 text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder:text-muted-foreground/50"
-                placeholder="synthetic-retired-admin-password"
+                placeholder="admin"
                 value={formData.username}
                 onChange={(e) => setFormData({...formData, username: e.target.value})}
               />

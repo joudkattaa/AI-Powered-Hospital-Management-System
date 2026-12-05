@@ -1,15 +1,16 @@
+import { secureRoute } from '@/lib/security/api';
 import pool from "@/lib/db"; 
 import { NextResponse } from "next/server";
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const city = searchParams.get("city");
 
     // نستخدم اسم المتغير المستورد (pool) بدلاً من db
     const query = city 
-      ? "SELECT * FROM hospitals WHERE city = $1 ORDER BY name ASC" 
-      : "SELECT * FROM hospitals ORDER BY name ASC";
+      ? "SELECT id, name, city, address, latitude, longitude FROM hospitals WHERE city = $1 ORDER BY name ASC" 
+      : "SELECT id, name, city, address, latitude, longitude FROM hospitals ORDER BY name ASC";
     
     const values = city ? [city] : [];
     
@@ -17,8 +18,9 @@ export async function GET(request: Request) {
     const result = await pool.query(query, values);
     
     return NextResponse.json(result.rows);
-  } catch (error) {
-    console.error("Database error:", error);
+  } catch {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+export const GET = secureRoute('/api/hospitals', 'GET', handleGET);

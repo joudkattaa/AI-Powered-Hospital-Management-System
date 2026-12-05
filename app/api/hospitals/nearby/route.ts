@@ -1,7 +1,8 @@
+import { secureRoute } from '@/lib/security/api';
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const lat = searchParams.get('lat'); // خط عرض المريض
@@ -27,8 +28,9 @@ export async function GET(request: Request) {
     const result = await pool.query(query, [lat, lng]);
 
     return NextResponse.json(result.rows);
-  } catch (error) {
-    console.error('Nearby Hospitals Error:', error);
+  } catch  {
+    console.error('API operation completed or failed; sensitive details omitted.');
     return NextResponse.json({ message: 'Sunucu hatası' }, { status: 500 });
   }
 }
+export const GET = secureRoute('/api/hospitals/nearby', 'GET', handleGET);

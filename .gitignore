@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!deployment/neon/.env.neon.example
 
 # vercel
 .vercel
@@ -39,3 +41,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private keys, certificates, and local secret exports
+*.key
+*.p12
+*.pfx
+/secrets/
+
+# Neon CLI contexts can contain local account or project configuration.
+.neon
+.neon.*
+
+# Private credential stores, data exports, and local maintenance artifacts
+.pgpass
+pgpass.conf
+*.dump
+*.backup
+*.bak
+
+# Local release-verification artifacts
+/release-verification.local.json

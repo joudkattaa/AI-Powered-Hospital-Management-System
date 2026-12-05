@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useCallback, useEffect, useSyncExternalStore } from "react";
 import { translations } from "@/lib/translations";
 
 type LanguageContextType = {
@@ -11,30 +11,37 @@ type LanguageContextType = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const languageEvent = 'hospital-language-change';
+const subscribeLanguage = (notify: () => void) => {
+  window.addEventListener(languageEvent, notify);
+  return () => window.removeEventListener(languageEvent, notify);
+};
+const readLanguage = () => localStorage.getItem('app_lang') || 'tr';
+const serverLanguage = () => 'tr';
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocale] = useState("tr"); // اللغة الافتراضية
+  const locale = useSyncExternalStore(subscribeLanguage, readLanguage, serverLanguage);
 
   useEffect(() => {
     // جلب اللغة المحفوظة سابقاً من المتصفح
-    const savedLang = localStorage.getItem("app_lang") || "tr";
-    setLocale(savedLang);
+    const savedLang = locale;
     
     // ✨ السحر هنا: تغيير اتجاه الصفحة للعربي ✨
     document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = savedLang;
-  }, []);
+  }, [locale]);
 
   const changeLanguage = (lang: string) => {
-    setLocale(lang);
     localStorage.setItem("app_lang", lang);
+    window.dispatchEvent(new Event(languageEvent));
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = lang;
   };
 
   // دالة الترجمة السريعة
-  const t = (key: string) => {
+  const t = useCallback((key: string) => {
     return translations[locale]?.[key] || translations["tr"][key] || key;
-  };
+  }, [locale]);
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale: changeLanguage, t }}>

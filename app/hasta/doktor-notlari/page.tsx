@@ -1,7 +1,8 @@
 "use client";
+import type { PatientAppointment } from '@/lib/client-types';
 
 import { useLanguage } from "@/context/LanguageContext";
-import { History,FileText, Download, Eye, Calendar, User, Stethoscope, Loader2, ArrowLeft } from "lucide-react";
+import { FileText, Download, Eye, Calendar, User, Stethoscope, Loader2, ArrowLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 import jsPDF from "jspdf";
 import { useRouter } from "next/navigation";
@@ -10,14 +11,14 @@ import { Button } from "@/components/ui/button";
 export default function DoktorNotlariPage() {
   const { t } = useLanguage();
   const router = useRouter();
-  const [belgeler, setBelgeler] = useState<any[]>([]);
-  const [hastaAdi, setHastaAdi] = useState("");
+  const [belgeler, setBelgeler] = useState<PatientAppointment[]>([]);
+  const [, setHastaAdi] = useState("");
   const [yukleniyor, setYukleniyor] = useState(true);
   
   // (احتفظت بهذه الحالات في حال أردت استخدام مودال العرض مستقبلاً كما في الصفحة السابقة)
-  const [seciliRandevu, setSeciliRandevu] = useState<any>(null);
-  const [gosterilenNot, setGosterilenNot] = useState("");
-  const [ceviriYukleniyor, setCeviriYukleniyor] = useState(false);
+  
+  
+  
 
   useEffect(() => {
     const verileriGetir = async () => {
@@ -37,7 +38,7 @@ export default function DoktorNotlariPage() {
         
         const data = await res.json();
 
-        const notluRandevular = data.filter((randevu: any) => 
+        const notluRandevular = data.filter((randevu: PatientAppointment) => 
           randevu.doktor_notu && randevu.doktor_notu.trim() !== ""
         );
 
@@ -52,7 +53,7 @@ export default function DoktorNotlariPage() {
     verileriGetir();
   }, []);
 
-  const pdfIndir = (belge: any, islem: 'indir' | 'goruntule') => {
+  const pdfIndir = (belge: PatientAppointment, islem: 'indir' | 'goruntule') => {
     if (!belge) return; 
 
     const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });

@@ -1,11 +1,14 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { secureRoute } from '@/lib/security/api';
+import { generateMedicalText, aiFailure } from '@/lib/ai/gemini';
+import { text } from '@/lib/validation';
 import { NextResponse } from "next/server";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+export const maxDuration = 90;
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
-    const { message } = await request.json();
+    const body = await request.json();
+    const message = text(body.message, 20000, true);
     
     if (!message) {
       return NextResponse.json({ message: "Mesaj boş olamaz." }, { status: 400 });
@@ -14,13 +17,13 @@ export async function POST(request: Request) {
     const msgLower = message.toLowerCase().trim();
 
     let poliklinik = "";
-    // 🌟 التعديل 1: جعلنا القيمة الافتراضية Normal لتتناسب مع قاعدة البيانات
+    // التعديل 1: جعلنا القيمة الافتراضية Normal لتتناسب مع قاعدة البيانات
     let aciliyet = "Normal"; 
     let tahlilNotu = "";
 
     // 1. الترحيب (تركي، عربي، إنجليزي)
     const selamlasmalar = ["merhaba", "selam", "hello", "hi", "salam", "مرحبا", "مرحباً", "سلام", "السلام عليكم", "أهلا", "هلا", "hey", "iyi günler"];
-    const isJustGreeting = selamlasmalar.some(word => msgLower.includes(word)) && message.trim().length < 25;
+    const isJustGreeting = selamlasmalar.some(word => msgLower === word) && message.trim().length < 25;
 
     if (isJustGreeting) {
       return NextResponse.json({ 
@@ -137,7 +140,7 @@ export async function POST(request: Request) {
 
     // --- المرحلة 2: استشارة الذكاء الاصطناعي (Gemini) للحالات غير المدرجة أعلاه ---
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); 
+ 
       
       // 🌟 التعديل 3: تحديث أمر الذكاء الاصطناعي ليكون حازماً في تحديد الحالات الطارئة
       const prompt = `
@@ -153,19 +156,17 @@ export async function POST(request: Request) {
         
         Hasta Mesajı: "${message}"`;
 
-      const result = await model.generateContent(prompt);
-      const aiResponse = result.response.text();
+      const aiResponse = await generateMedicalText(prompt);
+      if (!/\[POLIKLINIK:\s*[^\]]+\]/.test(aiResponse) || !/\[ACILIYET:\s*(Normal|Y\u00fcksek)\]/.test(aiResponse)) {
+        throw new Error('Incomplete triage response');
+      }
 
       return NextResponse.json({ reply: aiResponse }, { status: 200 });
 
-    } catch (apiError) {
-      return NextResponse.json({ 
-        reply: `Şikayetiniz için genel bir kontrol amacıyla Dahiliye bölümü uygun görünmektedir. \n [POLIKLINIK: Dahiliye - İç Hastalıkları] [ACILIYET: Normal]` 
-      }, { status: 200 });
+    } catch (apiError: unknown) {
+      return aiFailure(apiError);
     }
 
-  } catch (error) {
-    console.error("Server Error:", error);
-    return NextResponse.json({ message: "Sunucu hatası oluştu." }, { status: 500 });
-  }
+  } catch (error: unknown) { return aiFailure(error); }
 }
+export const POST = secureRoute('/api/yapay-zeka', 'POST', handlePOST);

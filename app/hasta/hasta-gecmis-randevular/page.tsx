@@ -1,4 +1,6 @@
 "use client";
+import type { PatientAppointment } from '@/lib/client-types';
+import { todayInIstanbul } from '@/lib/appointments/time';
 import { jsPDF } from "jspdf";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -10,11 +12,11 @@ import { useLanguage } from "@/context/LanguageContext";
 
 
 export default function GecmisRandevular() {
-  const [gecmisRandevular, setGecmisRandevular] = useState<any[]>([]);
+  const [gecmisRandevular, setGecmisRandevular] = useState<PatientAppointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const { t, locale } = useLanguage();
-  const [seciliRandevu, setSeciliRandevu] = useState<any>(null);
+  const [seciliRandevu, setSeciliRandevu] = useState<PatientAppointment | null>(null);
   const [gosterilenNot, setGosterilenNot] = useState("");
   const [ceviriYukleniyor, setCeviriYukleniyor] = useState(false);
 
@@ -58,13 +60,13 @@ const handleTranslate = async () => {
           const res = await fetch(`/api/hasta-randevulari?patient_id=${patientId}`);
           if (res.ok) {
             const data = await res.json();
-            const bugun = new Date().toISOString().split('T')[0];
-            let gecmis = data.filter((randevu: any) => 
-              randevu.durum === 'Tamamlandı' || 
+            const bugun = todayInIstanbul();
+            const gecmis = data.filter((randevu: PatientAppointment) => 
+              randevu.durum === 'İptal Edildi' || randevu.durum === 'Tamamlandı' || 
               randevu.durum === 'Kaçırıldı' || 
               randevu.tarih < bugun
             );
-            gecmis.sort((a: any, b: any) => {
+            gecmis.sort((a: PatientAppointment, b: PatientAppointment) => {
               if (b.tarih !== a.tarih) {
                 return b.tarih.localeCompare(a.tarih);
               }
@@ -85,6 +87,7 @@ const handleTranslate = async () => {
 
   // --- Müzakerelere göre temiz tutulan PDF İndirme Fonksiyonu ---
   const pdfIndir = () => {
+    if (!seciliRandevu) return;
     const doc = new jsPDF();
 
     const cleanText = (text: string) => {
@@ -187,7 +190,7 @@ const handleTranslate = async () => {
     if (!acc[date]) acc[date] = [];
     acc[date].push(randevu);
     return acc;
-  }, {} as Record<string, any[]>);
+  }, {} as Record<string, PatientAppointment[]>);
 
   const sortedDates = Object.keys(groupedRandevular).sort((a, b) => b.localeCompare(a));
 
@@ -265,7 +268,7 @@ const handleTranslate = async () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {groupedRandevular[date].map((randevu: any) => (
+                      {groupedRandevular[date].map((randevu: PatientAppointment) => (
                         <tr key={randevu.id} className="rounded-3xl border border-border shadow-md hover:shadow-md transition-all group bg-gradient-to-r from-card to-muted/10">
                           <td className="px-6 py-5 font-black text-foreground tabular-nums rounded-l-3xl rtl:rounded-l-none rtl:rounded-r-3xl">
                             <div className="flex items-center gap-3">

@@ -1,27 +1,26 @@
 "use client";
+import type { PatientAppointment } from '@/lib/client-types';
+import { appointmentStatus, todayInIstanbul } from '@/lib/appointments/time';
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  CalendarDays, CalendarPlus, Activity, Clock, 
-  MapPin, Stethoscope, ChevronRight, X, FileText
-} from "lucide-react";
+import { CalendarDays, CalendarPlus, Activity, MapPin, Stethoscope, ChevronRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher"; // تأكدي من المسار
+ // تأكدي من المسار
 import { useLanguage } from "@/context/LanguageContext"
 
 export default function HastaPaneli() {
   const [userName, setUserName] = useState("");
-  const [appointments, setAppointments] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<PatientAppointment[]>([]);
   const [gecmisSayisi, setGecmisSayisi] = useState(0);
   const [doktorNotuSayisi, setDoktorNotuSayisi] = useState(0); // 🌟 تم التغيير لعدد ملاحظات الطبيب
   const [isLoading, setIsLoading] = useState(true);
-  const [seciliRandevu, setSeciliRandevu] = useState<any>(null);
-  const { t, locale } = useLanguage();
-  const [yakinHastaneler, setYakinHastaneler] = useState([]);
+  const [seciliRandevu, setSeciliRandevu] = useState<PatientAppointment | null>(null);
+  const { t } = useLanguage();
+  const [, setYakinHastaneler] = useState([]);
   const [isCanceling, setIsCanceling] = useState(false);
 
   useEffect(() => {
@@ -54,26 +53,10 @@ export default function HastaPaneli() {
           const res = await fetch(`/api/hasta-randevulari?patient_id=${user.id}`);
           if (res.ok) {
             const data = await res.json();
-            const simdi = new Date();
-            const y = simdi.getFullYear();
-            const m = String(simdi.getMonth() + 1).padStart(2, '0');
-            const d = String(simdi.getDate()).padStart(2, '0');
-            const bugunTarih = `${y}-${m}-${d}`;
-            const suAnkiDakika = simdi.getHours() * 60 + simdi.getMinutes();
-            
-            // فلترة المواعيد القادمة
-            const gelecek = data.filter((r: any) => {
-              if (r.durum !== 'Bekliyor') return false;
-              if (r.tarih > bugunTarih) return true;
-              if (r.tarih === bugunTarih) {
-                const [rSaat, rDakika] = r.saat.split(':').map(Number);
-                const randevuDakika = rSaat * 60 + rDakika;
-                return randevuDakika >= (suAnkiDakika - 5); 
-              }
-              return false;
-            });
-
-            gelecek.sort((a: any, b: any) => {
+            const bugunTarih = todayInIstanbul();
+            const gelecek = data.filter((r: { durum: string; tarih: string; saat: string }) =>
+              appointmentStatus(r.durum, r.tarih, r.saat) === 'Bekliyor');
+            gelecek.sort((a: PatientAppointment, b: PatientAppointment) => {
               if (a.tarih !== b.tarih) {
                 return a.tarih.localeCompare(b.tarih);
               }
@@ -81,13 +64,13 @@ export default function HastaPaneli() {
             });
 
             // فلترة المواعيد السابقة
-            const gecmis = data.filter((r: any) => {
+            const gecmis = data.filter((r: PatientAppointment) => {
               const status = r.durum;
-              return status === 'Tamamlandı' || status === 'Kaçırıldı' || r.tarih < bugunTarih;
+              return status === 'İptal Edildi' || status === 'Tamamlandı' || status === 'Kaçırıldı' || r.tarih < bugunTarih;
             });
 
             // 🌟 فلترة المواعيد التي تحتوي على ملاحظات من الطبيب
-            const doktorNotlari = data.filter((r: any) => r.doktor_notu && r.doktor_notu.trim() !== "");
+            const doktorNotlari = data.filter((r: PatientAppointment) => r.doktor_notu && r.doktor_notu.trim() !== "");
 
             setAppointments(gelecek);
             setGecmisSayisi(gecmis.length); 
@@ -110,11 +93,8 @@ export default function HastaPaneli() {
   // تحديد لغة العرض للتواريخ
   const isArabic = t('kapat') === 'إغلاق'; 
   const isEnglish = t('kapat') === 'Close';
-  const yerelDilKodu = isArabic ? 'ar-EG' : isEnglish ? 'en-US' : 'tr-TR';
 
-  const bugununTarihi = new Intl.DateTimeFormat(yerelDilKodu, {
-    day: 'numeric', month: 'long', year: 'numeric', weekday: 'long'
-  }).format(new Date());
+  
 
   const formatTarihBadge = (tarihStr: string) => {
     if (!tarihStr) return { gun: "00", ay: "---" };
@@ -125,13 +105,11 @@ export default function HastaPaneli() {
     
     const aktifAylar = isArabic ? aylarAR : isEnglish ? aylarEN : aylarTR;
     
-    const [yil, ay, gun] = tarihStr.split("-");
+    const [, ay, gun] = tarihStr.split("-");
     return { gun, ay: aktifAylar[parseInt(ay) - 1] };
   };
 
-  const handleIptalSuccess = (iptalEdilenId: number) => {
-    setAppointments(prev => prev.filter(r => r.id !== iptalEdilenId));
-  };
+  
 
   const handleModalIptal = async () => {
     if (!seciliRandevu) return;
@@ -186,7 +164,7 @@ export default function HastaPaneli() {
       : (t('kapat') || "Kapat") === 'Close' 
         ? 'en-US' 
         : 'tr-TR', 
-    { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }
+    { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }
   ).format(new Date())}
       </p>
     </div>

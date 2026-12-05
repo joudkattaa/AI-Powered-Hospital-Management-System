@@ -1,34 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { useHydrated } from './use-browser-state';
+
+const themeEvent = 'hospital-theme-change';
+const subscribeTheme = (notify: () => void) => {
+  window.addEventListener(themeEvent, notify);
+  return () => window.removeEventListener(themeEvent, notify);
+};
+const readTheme = () => localStorage.getItem('theme') === 'dark' ||
+  (!("theme" in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+const serverTheme = () => false;
 
 export function useTheme() {
-  const [isDark, setIsDark] = useState(false);
+  const isDark = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
+  const hydrated = useHydrated();
 
   useEffect(() => {
-    const isDarkMode =
-      localStorage.getItem("theme") === "dark" ||
-      (!("theme" in localStorage) &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-    setIsDark(isDarkMode);
+    if (!hydrated) return;
+    const isDarkMode = isDark;
     if (isDarkMode) {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
     }
-  }, []);
+  }, [hydrated, isDark]);
 
   const toggleTheme = () => {
     if (isDark) {
       document.documentElement.classList.remove("dark");
       localStorage.setItem("theme", "light");
-      setIsDark(false);
     } else {
       document.documentElement.classList.add("dark");
       localStorage.setItem("theme", "dark");
-      setIsDark(true);
     }
+    window.dispatchEvent(new Event(themeEvent));
   };
 
   return { isDark, toggleTheme };

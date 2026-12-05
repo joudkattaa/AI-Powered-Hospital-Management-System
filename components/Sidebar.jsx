@@ -1,6 +1,8 @@
 "use client";
+import { useStoredUser } from '@/hooks/use-browser-state';
+import { logoutSession } from "@/lib/logout";
 
-import { useState, useEffect } from "react";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation"; 
 import { 
@@ -15,19 +17,10 @@ export default function Sidebar() {
   const router = useRouter();
   const isActive = (path) => pathname === path;
 
-  const [doctor, setDoctor] = useState(null);
+  const doctor = useStoredUser();
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        setDoctor(JSON.parse(storedUser));
-      }
-    }
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem("user"); 
+  const handleLogout = async () => {
+    await logoutSession(); 
     router.push("/auth/giris"); 
   };
 

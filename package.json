@@ -2,15 +2,23 @@
   "name": "hastane-randevu-sistemi",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:security": "node --test tests/security.test.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:build": "node scripts/check-production-build.mjs",
+    "test:functional": "node --test tests/functional.test.mjs"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.7.0",
     "@radix-ui/react-slot": "^1.2.4",
+    "@vercel/functions": "^3.12.1",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
@@ -19,6 +27,7 @@
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.33.0",
     "html2pdf.js": "^0.14.0",
+    "iron-session": "^8.0.4",
     "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.563.0",

@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "branchId": "br-frosty-wave-bhm8vzw0",
+  "checks": [
+    "Real HTTP admin login",
+    "Real approval updates hospital foreign key and name together",
+    "City comes from selected hospital, not request data",
+    "Approval remains ACTIVE"
+  ],
+  "productionModified": false
+}

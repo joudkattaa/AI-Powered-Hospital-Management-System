@@ -1,38 +1,18 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useBrowserStorage, useHydrated } from '@/hooks/use-browser-state';
+import type { Hospital } from '@/lib/client-types';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import Link from 'next/link';
 import 'leaflet/dist/leaflet.css';
-import { useRouter } from 'next/navigation';
+
 import { Navigation, MapPin } from 'lucide-react';
 import { useLanguage } from "@/context/LanguageContext"; 
 
-// 1. استخدام bg-primary للنبض بدلاً من اللون الثابت
-const userIcon = typeof window !== 'undefined' ? new L.DivIcon({
-  html: `
-    <div class="relative group">
-      <div class="absolute -inset-2 rounded-full bg-primary opacity-70 animate-ping"></div>
-      <div class="absolute -inset-2 rounded-full bg-primary opacity-20 blur-sm"></div>
-      
-      <img 
-        src="https://img.icons8.com/?size=100&id=13800&format=png&color=000000" 
-        alt="You" 
-        class="relative h-10 w-10 drop-shadow-xl transform transition-transform group-hover:scale-110 group-hover:-translate-y-1"
-      />
-    </div>
-  `,
-  className: '', 
-  iconSize: [40, 40], 
-  iconAnchor: [20, 40], 
-}) : null;
 
-// 2. ربط لون أيقونة المستشفى بالـ CSS Variable تبعك
-const hospitalIcon = typeof window !== 'undefined' ? new L.DivIcon({
-  html: `<div class="p-2 rounded-lg shadow-lg border-2 border-background hover:scale-110 transition-transform" style="background-color: var(--primary)"><svg viewBox="0 0 24 24" width="18" height="18" stroke="white" fill="none" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a4 4 0 0 0 0-8z"></path><path d="M12 7v5"></path><path d="M10 9h4"></path></svg></div>`,
-  className: '',
-  iconSize: [35, 35],
-}) : null;
+
+
 
 const blueIcon = new L.Icon({
     iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
@@ -53,21 +33,23 @@ const redIcon = new L.Icon({
 });
 
 export default function HospitalMap() {
-  const [position, setPosition] = useState<[number, number] | null>(null);
-  const [hospitals, setHospitals] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetchedPosition, setPosition] = useState<[number, number] | null>(null);
+  const [fetchedHospitals, setHospitals] = useState<Hospital[] | null>(null);
+  const [fetching, setLoading] = useState(true);
   
   const { t } = useLanguage();
+  const hydrated = useHydrated();
+  const hospitalSnapshot = useBrowserStorage('yakinHastaneler');
+  const positionSnapshot = useBrowserStorage('userLocation');
+  const hasCache = !fetchedPosition && Boolean(hospitalSnapshot && positionSnapshot);
+  const cachedHospitals = useMemo(() => hasCache ? JSON.parse(hospitalSnapshot || '[]') as Hospital[] : [], [hasCache, hospitalSnapshot]);
+  const cachedPosition = useMemo(() => hasCache ? JSON.parse(positionSnapshot || 'null') as [number, number] | null : null, [hasCache, positionSnapshot]);
+  const position = fetchedPosition || cachedPosition;
+  const hospitals = fetchedHospitals || cachedHospitals;
+  const loading = !hydrated || (fetching && !hasCache && Boolean(navigator.geolocation));
 
   useEffect(() => {
-    const cachedHospitals = localStorage.getItem("yakinHastaneler");
-    const cachedPosition = localStorage.getItem("userLocation");
-
-    if (cachedHospitals && cachedPosition) {
-      setPosition(JSON.parse(cachedPosition));
-      setHospitals(JSON.parse(cachedHospitals));
-      setLoading(false);
-    } else {
+    if (!hydrated || hasCache) return;
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
@@ -94,13 +76,9 @@ export default function HospitalMap() {
             setLoading(false);
           }
         );
-      } else {
-        setLoading(false); 
       }
-    }
-  }, []);
+  }, [hydrated, hasCache]);
   
-  // شاشة التحميل متوافقة مع الوضع الليلي
   if (loading) return (
     <div className="h-[550px] flex flex-col items-center justify-center bg-card rounded-[2rem] border-2 border-dashed border-border">
       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
@@ -116,7 +94,6 @@ export default function HospitalMap() {
           <MapContainer center={position} zoom={13} style={{ height: '100%', width: '100%' }}>
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
             <Marker position={position} icon={redIcon} />
-            {/* الدائرة بلون التركواز #5acad0 */}
             <Circle center={position} radius={2500} pathOptions={{ color: '#5acad0', fillOpacity: 0.1 }} /> 
 
             {hospitals.map((hospital) => (
@@ -142,7 +119,6 @@ export default function HospitalMap() {
         )}
       </div>
 
-      {/* Yan Menü (Sidebar) - متوافقة تماماً مع الألوان الداكنة والفاتحة وشريط التمرير المخصص */}
       <div className="h-[550px] overflow-y-auto space-y-4 p-6 md:p-8 rounded-[2rem] border border-border bg-card shadow-sm animate-in fade-in duration-500 custom-scrollbar">
         <h4 className="font-black text-xl mb-4 flex items-center text-primary">
           <Navigation size={22} className="mr-2 rtl:ml-2 rtl:mr-0" /> 
@@ -154,7 +130,6 @@ export default function HospitalMap() {
             <div key={h.id} className="p-4 rounded-2xl border border-border bg-background hover:border-primary/50 hover:shadow-md transition-all group">
               <div className="flex justify-between items-start mb-2">
                 <h5 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors leading-tight pr-2">{h.name}</h5>
-                {/* استخدام primary/10 للون الخلفية الشفاف و primary للخط */}
                 <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-1 rounded-full shrink-0 shadow-sm">
                   {parseFloat(h.distance).toFixed(1)} km
                 </span>

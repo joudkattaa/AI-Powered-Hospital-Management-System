@@ -1,16 +1,11 @@
 "use client";
+import type { DoctorAppointment } from '@/lib/client-types';
+import { appointmentStatus, todayInIstanbul } from '@/lib/appointments/time';
 
 import { jsPDF } from "jspdf";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  CalendarClock, Clock, User, Activity, 
-  ChevronLeft, CheckCircle, Calendar,
-  Stethoscope, ClipboardList, CheckCircle2,
-  Sparkles, FileText, 
-  CalendarDays,
-  Languages
-} from "lucide-react";
+import { CalendarClock, Clock, Activity, ChevronLeft, CheckCircle, Calendar, Stethoscope, ClipboardList, Sparkles, FileText, CalendarDays, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -18,12 +13,12 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function AktifRandevular() {
   const { t ,locale} = useLanguage();
-  const [appointments, setAppointments] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
+  const [selectedAppointment, setSelectedAppointment] = useState<DoctorAppointment | null>(null);
   const [muayeneNotu, setMuayeneNotu] = useState("");
-  const [aiOzetGoster, setAiOzetGoster] = useState<any>(null); 
-  const [isAiGenerating, setIsAiGenerating] = useState(false);
+  const [aiOzetGoster, setAiOzetGoster] = useState<DoctorAppointment | null>(null); 
+  
   const [yukleniyor, setYukleniyor] = useState(false);
   const [cevrilmisNot, setCevrilmisNot] = useState("");
   const [ceviriYapiliyor, setCeviriYapiliyor] = useState(false);
@@ -31,29 +26,9 @@ export default function AktifRandevular() {
   const activeDoctorName = user.name || "Uzman Doktor"; // اسم افتراضي احترافي بدل Anas
 const [cevrilmisOzet, setCevrilmisOzet] = useState("");
 const [ozetCeviriliyor, setOzetCeviriliyor] = useState(false);
-const [profosyonelNot, setProfosyonelNot] = useState("");
 
-const profesyonelNotOlustur = async (hamNot: string) => {
-    try {
-      const response = await fetch('/api/ai-rapor', { // تأكد من اسم مسار الـ API الصحيح لديك
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          notlar: hamNot, // لاحظ أنني غيرت المفتاح إلى "notlar" ليتطابق مع الـ API الذي أرسلته لي سابقاً
-          dil: locale 
-        }),
-      });
-      
-      const data = await response.json();
-      if (response.ok) {
-        setProfosyonelNot(data.rapor); // تأكد من اسم المفتاح القادم من الـ API (كان data.rapor في كودك)
-      } else {
-        alert("Rapor oluşturulurken bir hata oluştu.");
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
+
+
 const ozetiCevir = async () => {
   if (!aiOzetGoster?.ai_ozet) return;
   
@@ -132,34 +107,9 @@ const aiIleRaporOlustur = async () => {
   }
 };
 
-const aiIleGelistir = async () => {
-  if (!muayeneNotu.trim()) {
-    alert(t('uyariKisaNotGir') || "Lütfen önce kısa notlar girin.");
-    return;
-  }
 
-  setIsAiGenerating(true);
-  try {
-    const res = await fetch('/api/ai-rapor', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notlar: muayeneNotu })
-    });
 
-    if (res.ok) {
-      const data = await res.json();
-      setMuayeneNotu(data.rapor); 
-    } else {
-      alert(t('hataAiRaporu') || "AI raporu oluşturulamadı.");
-    }
-  } catch (error) {
-    console.error("AI Hatası:", error);
-  } finally {
-    setIsAiGenerating(false);
-  }
-};
-
-const pdfIndir = (randevu: any) => {
+const pdfIndir = (randevu: DoctorAppointment) => {
   const doc = new jsPDF();
 
   const cleanText = (text: string) => {
@@ -200,13 +150,11 @@ const pdfIndir = (randevu: any) => {
   doc.text(`Hasta: ${cleanText(randevu.hasta)}`, 25, 72);
   doc.text(`Tarih: ${randevu.tarih} | Saat: ${randevu.saat}`, 25, 82);
 
-  // 🌟 الإضافة الجديدة: طباعة حالة الطوارئ باللون الأحمر في الـ PDF
   if (randevu.urgency === 'Yüksek') {
-    doc.setTextColor(220, 38, 38); // تغيير لون الخط إلى الأحمر
+    doc.setTextColor(220, 38, 38); 
     doc.setFont("helvetica", "bold");
-    doc.text("DURUM: ACIL VAKA", 145, 77); // طباعتها على يمين البطاقة
-    
-    // إعادة اللون والخط الطبيعي لباقي التقرير حتى لا يتأثر
+    doc.text("DURUM: ACIL VAKA", 145, 77); 
+  
     doc.setTextColor(45, 55, 72);
     doc.setFont("helvetica", "normal");
   }
@@ -224,13 +172,11 @@ const pdfIndir = (randevu: any) => {
   );
   doc.text(splitText, 20, 120, { lineHeightFactor: 1.5 });
 
-  // Alt Kurumsal İmza Bloğu
   const footerY = 260;
   doc.setDrawColor(200, 200, 200);
   doc.line(145, footerY + 2, 185, footerY + 2);
   doc.setFont("helvetica", "bold");
   
-  // ملاحظة: تأكد أن متغير activeDoctorName معرف في المكون لديك، وإلا يمكنك تغييره إلى randevu.doktor
   doc.text(`Dr. ${cleanText(activeDoctorName)}`, 150, footerY + 8);
   
   doc.setFont("times", "italic");
@@ -305,56 +251,14 @@ useEffect(() => {
   }
 }, []);
 
-const updateStatus = async (id: number, newStatus: string, note = "") => {
-  try {
-    const res = await fetch('/api/randevu-guncelle', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: id, durum: newStatus, not: note })
-    });
 
-    if (res.ok) {
-      setAppointments(prev => prev.map(app => 
-        app.id === id ? { ...app, durum: newStatus, doktor_notu: note } : app
-      ));
-      setSelectedAppointment(null);
-      setMuayeneNotu(""); 
-    }
-  } catch (error) {
-    console.error("Durum güncellenemedi:", error);
-    alert(t('hataDurumGuncelleme') || "Bir hata oluştu.");
-  }
-};
 
 const getInitials = (name: string) => {
   if (!name) return "H";
   return name.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
 };
 
-const aktifRandevular = appointments.filter((app: any) => {
-  if (app.durum !== 'Bekliyor') return false;
-
-  if (app.tarih) {
-    const randevuTarihi = new Date(app.tarih);
-    const bugun = new Date();
-    
-    const randevuGunu = new Date(randevuTarihi.getFullYear(), randevuTarihi.getMonth(), randevuTarihi.getDate());
-    const bugunGunu = new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate());
-
-    if (randevuGunu >= bugunGunu) {
-      if (randevuGunu.getTime() === bugunGunu.getTime() && app.saat) {
-        const [randevuSaati, randevuDakikasi] = app.saat.split(':').map(Number);
-        const suAnkiSaat = bugun.getHours();
-        const suAnkiDakika = bugun.getMinutes();
-        
-        const gecenSure = (suAnkiSaat * 60 + suAnkiDakika) - (randevuSaati * 60 + randevuDakikasi);
-        if (gecenSure > 60) return false; 
-      }
-      return true;
-    }
-  }
-  return false;
-});
+const aktifRandevular = appointments.filter(app => appointmentStatus(app.durum, app.tarih, app.saat) === 'Bekliyor');
 
 // 🌟 1. الفرز الذكي الشامل: (التاريخ أولاً -> ثم العاجل -> ثم كبار السن -> ثم الوقت)
 aktifRandevular.sort((a, b) => {
@@ -377,7 +281,7 @@ aktifRandevular.sort((a, b) => {
 });
 
 // 🌟 2. التجميع بعد الفرز: الآن المواعيد ستدخل المجموعات وهي مرتبة بشكل مثالي
-const groupedAppointments = aktifRandevular.reduce((groups: any, app: any) => {
+const groupedAppointments = aktifRandevular.reduce((groups: Record<string, DoctorAppointment[]>, app: DoctorAppointment) => {
   const date = app.tarih;
   if (!groups[date]) {
     groups[date] = [];
@@ -388,7 +292,7 @@ const groupedAppointments = aktifRandevular.reduce((groups: any, app: any) => {
 
 // 3. ترتيب التواريخ لاستخدامها في العرض
 const sortedDates = Object.keys(groupedAppointments).sort();
-const bugunFormatted = new Date().toLocaleDateString('en-CA');
+const bugunFormatted = todayInIstanbul();
 
   return (
 <div className="p-6 md:p-10 space-y-8 animate-in fade-in duration-700 max-w-7xl mx-auto pb-32">
@@ -442,7 +346,7 @@ const bugunFormatted = new Date().toLocaleDateString('en-CA');
             <div className="flex flex-col gap-4">
               {groupedAppointments[date]
                 // 🌟 1. إضافة الترتيب الذكي داخل كل يوم
-                .sort((a: any, b: any) => {
+                .sort((a: DoctorAppointment, b: DoctorAppointment) => {
                   const acilA = a.urgency === 'Yüksek' ? 1 : 0;
                   const acilB = b.urgency === 'Yüksek' ? 1 : 0;
                   if (acilA !== acilB) return acilB - acilA;
@@ -453,7 +357,7 @@ const bugunFormatted = new Date().toLocaleDateString('en-CA');
 
                   return a.saat?.localeCompare(b.saat);
                 })
-                .map((app: any) => (
+                .map((app: DoctorAppointment) => (
                 <Card key={app.id} className="p-4 md:p-6 rounded-3xl border border-border shadow-sm hover:shadow-md transition-all group bg-gradient-to-r from-card to-muted/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   
                   {/* 1. Hasta Bilgileri */}
@@ -480,7 +384,7 @@ const bugunFormatted = new Date().toLocaleDateString('en-CA');
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
-                        {t('poliklinikKisa') || 'Pol'}: {t(app.poliklinik) || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
+                        {t('poliklinikKisa') || 'Pol'}: {t(app.poliklinik || '') || app.poliklinik || t('varsayilanPoliklinik') || 'Poliklinik'}
                       </p>
                     </div>
                   </div>

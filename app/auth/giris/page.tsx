@@ -59,8 +59,8 @@ export default function Giris() {
       localStorage.setItem('user', JSON.stringify(data.user)); 
       router.push("/doktor"); 
 
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
       setLoading(false);
     }
   };

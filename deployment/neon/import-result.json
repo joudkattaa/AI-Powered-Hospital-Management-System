@@ -1,0 +1,65 @@
+{
+  "target": {
+    "project": "hospital-management",
+    "projectId": "mute-glitter-75249598",
+    "organizationId": "org-crimson-butterfly-50005228",
+    "branch": "production",
+    "branchId": "br-round-cloud-bhzdddak",
+    "database": "hospital_db",
+    "postgres": 16,
+    "region": "eu-central-1"
+  },
+  "startedAt": "2026-12-05T13:53:48.629Z",
+  "result": "passed",
+  "steps": [
+    {
+      "file": "deployment/neon/000_base.sql",
+      "sha256": "ad82ba4dba13d5991dea58beeca330fe52fd7bc68fb639868813d3ca9011bbc5",
+      "result": "committed"
+    },
+    {
+      "file": "migrations/001_security.sql",
+      "sha256": "181b80ef53a5cf8ec84b1217baece624cb09b1b331a241b6a4d930af824715f5",
+      "result": "committed"
+    },
+    {
+      "file": "migrations/002_reliability.sql",
+      "sha256": "a2ba08aaa9919d750ce2a55021d266c5e80be3a0e2abe4da02760a0f84fb76b8",
+      "result": "committed"
+    },
+    {
+      "file": "migrations/003_demo.sql",
+      "sha256": "a2f39ef9eef657bca7539775828122691222cdc4a9575becfea96f8f4915f040",
+      "result": "committed"
+    },
+    {
+      "file": "deployment/neon/004_compatibility.sql",
+      "sha256": "403e3f844e126521ca3ca489fe39f30c691ec44e255d2b13ed3244e2b124e162",
+      "result": "committed"
+    },
+    {
+      "file": "deployment/neon/005_synthetic_seed.sql",
+      "sha256": "749f1f33af94380b3d7a87434f3b028e8ba78d3d42797835fb7e3a91d375b248",
+      "result": "committed"
+    },
+    {
+      "file": "deployment/neon/006_runtime_grants.sql",
+      "sha256": "b3ec0f8c2e126bfeb1e34aaa4c1a268941b1c7bf66c738bf4b1a851d530875d0",
+      "result": "committed"
+    }
+  ],
+  "preflight": {
+    "server": {
+      "database": "hospital_db",
+      "role": "hospital_db_owner",
+      "major": 16,
+      "project": "mute-glitter-75249598",
+      "branch": "br-round-cloud-bhzdddak",
+      "owner": "hospital_db_owner"
+    },
+    "tls": "TLSv1.3",
+    "certificateVerified": true,
+    "publicRelations": 0
+  },
+  "finishedAt": "2026-12-05T13:53:51.313Z"
+}

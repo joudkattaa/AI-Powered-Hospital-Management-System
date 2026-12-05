@@ -1,45 +1,24 @@
-import { NextResponse } from "next/server";
+import { secureRoute } from '@/lib/security/api';
+import { NextResponse } from 'next/server';
+import { generateMedicalText, aiFailure } from '@/lib/ai/gemini';
+import type { Part } from '@google/genai';
+import { validatePdf } from '@/lib/ai/pdf';
+import { text as validateText } from '@/lib/validation';
 
-export async function POST(request: Request) {
+export const dynamic = 'force-dynamic';
+export const maxDuration = 90;
+
+async function handlePOST(request: Request) {
   try {
     const formData = await request.formData();
-    const text = formData.get('text') as string;
-    const file = formData.get('file') as File | null;
-    
-    // لم نعد بحاجة لاستقبال لغة المريض هنا، لأننا سنجبر النظام دائماً على التركية
-    const parts: any[] = [];
-
-    // تنبيه النظام أن ملاحظة المريض قد تكون بلغة مختلفة
-    parts.push({ text: `Hasta Notu (Farklı bir dilde olabilir): ${text || "Ek not yok."}` });
-
+    const text = validateText(formData.get('text'), 20000);
+    const uploaded = formData.get('file');
+    const file = uploaded && typeof uploaded !== 'string' ? uploaded : null;
+    const parts: Part[] = [{ text: 'Hasta Notu: ' + (text || 'Ek not yok.') }];
     if (file) {
-      const buffer = await file.arrayBuffer();
-      const base64Data = Buffer.from(buffer).toString("base64");
-      parts.push({
-        inline_data: {
-          mime_type: "application/pdf",
-          data: base64Data
-        }
-      });
+      const bytes = await validatePdf(file);
+      parts.push({ inlineData: { mimeType: 'application/pdf', data: bytes.toString('base64') } });
     }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    // 1. جلب قائمة الموديلات المتاحة في الحساب ديناميكياً لتفادي أخطاء الـ Quota
-    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-    const listData = await listRes.json();
-    
-    const availableModels = listData.models
-      ?.filter((m: any) => 
-        m.supportedGenerationMethods?.includes("generateContent") && 
-        (m.name.includes("flash") || m.name.includes("pro"))
-      )
-      .map((m: any) => m.name.replace("models/", "")) || ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
-
-    let aiData: any = null;
-    let secilenModel = "";
-
-    // 2. بناء الـ Prompt الاستراتيجي: اقرأ بأي لغة، لخص بالتركي فقط
     let prompt = "";
     if (file) {
       prompt = `
@@ -54,7 +33,7 @@ export async function POST(request: Request) {
 
         DİĞER ÖNEMLİ BULGULAR:
         - Yüksek/Düşük Değer 1: (Değer) - Kısa açıklama
-        
+      
         KLİNİK DEĞERLENDİRME:
         Kısa ve net bir doktor yorumu.
       `;
@@ -77,47 +56,7 @@ export async function POST(request: Request) {
     }
 
     parts.push({ text: prompt });
-
-    // 3. حلقة التكرار الذكية (Loop) لضمان عدم تعطل النظام
-    for (const modelName of availableModels) {
-      console.log(`⏳ Tahlil Özeti için deneniyor: ${modelName} (Hedef Dil: Sabit TÜRKÇE)...`);
-      
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: parts }]
-          })
-        });
-
-        const data = await response.json();
-
-        // إذا نجح الرد نكسر الحلقة
-        if (!data.error) {
-          aiData = data;
-          secilenModel = modelName;
-          console.log(`✅ Özet Başarılı! Kullanılan Model: ${secilenModel}`);
-          break; 
-        } else {
-          console.warn(`⚠️ ${modelName} meşgul veya hata verdi:`, data.error.message);
-        }
-      } catch (err) {
-        console.warn(`❌ ${modelName} bağlantı hatası, sıradakine geçiliyor...`);
-      }
-    }
-
-    // إذا فشلت كل الموديلات بسبب ضغط هائل
-    if (!aiData) {
-      console.error("Tüm modeller şu an meşgul.");
-      return NextResponse.json({ summary: "Sistem şu an yoğun, klinik özeti oluşturulamadı ancak randevunuz başarıyla kaydedildi." }, { status: 200 });
-    }
-
-    const aiSummary = aiData.candidates?.[0]?.content?.parts?.[0]?.text || "Özet oluşturulamadı.";
-    return NextResponse.json({ summary: aiSummary }, { status: 200 });
-
-  } catch (error: any) {
-    console.error("Kritik Hata:", error.message);
-    return NextResponse.json({ summary: "Sistem hatası: Analiz başarısız." }, { status: 200 });
-  }
+    return NextResponse.json({ summary: await generateMedicalText(parts) });
+  } catch (error: unknown) { return aiFailure(error); }
 }
+export const POST = secureRoute('/api/tahlil-ozeti', 'POST', handlePOST);
