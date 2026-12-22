@@ -1,152 +1,227 @@
-﻿# Hospital Appointment Management System
 
-A software engineering graduation project that combines patient scheduling, clinical workflows and hospital administration in a multilingual Next.js application. The public demonstration is designed for **synthetic data only**.
+<div align="center">
 
-> Educational portfolio project. AI output is a demonstration aid, not a diagnosis or a substitute for professional medical care. Do not submit real medical records or personal identifiers to a public demo.
+# AI-Powered Hospital Management System
 
-## Features
+### Intelligent Healthcare & Appointment Management Platform
 
-| Portal | Capabilities |
-| --- | --- |
-| Patient | Secure login/logout, profile management, hospital and doctor discovery, availability, appointment booking/cancellation, appointment history, notifications, consultation notes, symptom assistance and laboratory PDF analysis |
-| Doctor | Approval-controlled access, availability management, appointment status updates, consultation notes, notifications, AI report drafting and medical translation |
-| Administrator | Server-authenticated administration, doctor approval and hospital assignment, hospital creation and management |
+A full-stack healthcare application connecting patients, doctors, and hospital administrators through a secure, multilingual platform.
 
-The interface includes Turkish, Arabic and English translations, responsive layouts, light/dark themes and animated interactions. Public demo mode is an immutable synthetic preview: all shared-data modifications are blocked. Existing private workflows remain available when demo mode is off.
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+[![Live Demo](https://img.shields.io/badge/Explore_Live_Demo-287D70?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-powered-hospital-management-syst-six.vercel.app/)
+
+</div>
+
+---
+
+![Hospital Management System](screenshots/landing.png)
+
+## Project Overview
+
+The AI-Powered Hospital Management System is a Computer Engineering graduation project designed to simplify hospital operations, appointment scheduling, and communication between patients and healthcare professionals.
+
+The application combines full-stack web development, relational database management, artificial intelligence integration, secure authentication, and responsive user interface design.
+
+## Key Features
+
+| Feature | Description |
+|---|---|
+| Appointment Management | Doctor availability, appointment booking, cancellation, and history |
+| Patient Portal | Profile management, hospital discovery, appointments, and notifications |
+| Doctor Portal | Appointment management, availability, and consultation notes |
+| Admin Portal | Hospital management, doctor approval, and hospital assignment |
+| AI Integration | Gemini-powered symptom assistance, laboratory PDF analysis, report drafting, and medical translation |
+| Secure Authentication | Encrypted sessions, role-based authorization, and resource ownership checks |
+| Multilingual Interface | Turkish, English, and Arabic |
+| Responsive Design | Desktop, tablet, and mobile layouts |
+| Theme Support | Light and dark modes |
+
+---
 
 
-## Public portfolio demo
+## Application Screenshots
 
-[Open the HTTPS demo](https://ai-powered-hospital-management-syst-six.vercel.app/)
+### Patient Authentication
 
-Choose a portal and press **Demo Hesabı ile Giriş Yap**. No password or manual credential entry is required:
+Secure and user-friendly login and registration interfaces for patients.
 
-- [Patient demo login](https://ai-powered-hospital-management-syst-six.vercel.app/auth/hasta-giris)
-- [Doctor demo login](https://ai-powered-hospital-management-syst-six.vercel.app/auth/giris)
-- [Admin demo login](https://ai-powered-hospital-management-syst-six.vercel.app/yonetici/yonetici-giris)
+| Patient Login | Patient Registration |
+| :---: | :---: |
+| ![Patient Login](screenshots/patient-login.png) | ![Patient Registration](screenshots/patient-register.png) |
 
-The button is available only with the exact server setting DEMO_MODE=true. Patient and doctor access validates the configured existing synthetic accounts and active doctor status on the server. Admin access receives a restricted session; it does not disclose or use the administrator password in the browser. All sessions retain encrypted HttpOnly/Secure cookies, revocation, credential rotation checks, RBAC, exact-origin CSRF and shared rate limits. Normal password login is preserved.
+### Doctor Authentication
 
-**Public demo limitations:** All demo sessions, including password-authenticated sessions in demo mode, are read-only. The portals show an immutable synthetic hospital/doctor/profile preview and empty appointment/notification histories. Booking, cancellation, availability changes, approvals, hospital creation, profile edits and credential changes are blocked on the server. The preview does not query application records; authentication reads only the configured synthetic identity and its credential version. Visitors cannot modify each other's data. Sessions and abuse counters are the only runtime database writes from demo login. No database migration or seed is needed for this feature.
+Dedicated authentication interfaces for doctors, with administrator approval required for clinical access.
 
-Gemini is disabled before any provider call, even if a key is configured. AI interfaces remain visible with a friendly unavailable message; generation, translation and PDF analysis do not run. SMTP and cron reminders are not enabled. Do not upload real medical records or personal information. Existing synthetic sample restrictions remain in the code for private workflows.
+| Doctor Login | Doctor Registration |
+| :---: | :---: |
+| ![Doctor Login](screenshots/doctor-login.png) | ![Doctor Registration](screenshots/doctor-register.png) |
 
-There are no verified application screenshots in this checkout. The live portal links above provide the preview; decorative stock images are not represented as screenshots.
+### Patient & Doctor Dashboards
 
-## Architecture
+Dedicated workspaces for appointment management, healthcare services, and clinical workflows.
+
+| Patient Dashboard | Doctor Dashboard — Dark Mode |
+| :---: | :---: |
+| ![Patient Dashboard](screenshots/patient-dashboard.png) | ![Doctor Dashboard](screenshots/doctor-dark-mode.png) |
+
+> Registration is available in private development mode and disabled in the public demo for security reasons.
+
+---
+
+
+## Live Demonstration
+
+Explore the application through its public demonstration.
+
+| Portal | Demo Access |
+|---|---|
+| Main Website | [Open Website](https://ai-powered-hospital-management-syst-six.vercel.app/) |
+| Patient Portal | [Patient Demo](https://ai-powered-hospital-management-syst-six.vercel.app/auth/hasta-giris) |
+| Doctor Portal | [Doctor Demo](https://ai-powered-hospital-management-syst-six.vercel.app/auth/giris) |
+| Admin Portal | [Admin Demo](https://ai-powered-hospital-management-syst-six.vercel.app/yonetici/yonetici-giris) |
+
+Select the demo login button to explore the available portal.
+
+> **Public Demo Notice:** The public demonstration uses synthetic data and read-only sessions. Data modification, AI generation, laboratory PDF analysis, email services, and scheduled reminders are disabled in the public demo. These restrictions protect privacy, security, and shared resources.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Next.js App Router, TypeScript |
+| Styling | Tailwind CSS, Radix UI |
+| Animations | Framer Motion |
+| Icons | Lucide |
+| Backend | Next.js API Routes, Node.js |
+| Database | PostgreSQL, Neon, pg |
+| Authentication | iron-session, bcrypt |
+| Artificial Intelligence | Google Gemini API |
+| Email | Nodemailer |
+| Maps | Leaflet, React Leaflet |
+| PDF Processing | PDF.js, pdf-lib, jsPDF |
+| Deployment | Vercel |
+| Testing | Node.js Test Runner, ESLint, TypeScript |
+
+## System Architecture
 
 ```text
-Browser: React UI + translations + animations
-                     |
-Next.js App Router: pages and server API routes
-                     |
-       Authentication / CSRF / role and ownership checks
-              |                         |
-      PostgreSQL via pg          Server-only integrations
-      sessions + rate limits     Google Gemini / SMTP
-      appointments + records
+             Patient / Doctor / Administrator
+                           |
+                           v
+                 React + Next.js Frontend
+                           |
+                           v
+                   Next.js REST APIs
+                           |
+             Authentication & Authorization
+                           |
+               +-----------+-----------+
+               |                       |
+               v                       v
+        PostgreSQL / Neon       Server Integrations
+        Sessions & Records      Gemini AI / SMTP
+        Appointment Data        PDF Processing
 ```
 
-The deployment target is the entire Next.js application on Vercel with PostgreSQL on Neon. Gemini integration is retained for private development and is disabled in the public demo. No separate backend service is required. SQL migrations are explicit; the application uses the existing `pg` driver rather than an ORM.
+The application follows a unified Next.js architecture with server-side API routes and PostgreSQL database integration.
 
-Booking and cancellation use PostgreSQL transactions. Slot claims and uniqueness constraints prevent concurrent double-booking while preserving appointment history and notifications. Dates and overdue status calculations use Europe/Istanbul consistently.
+Appointment booking and cancellation use database transactions and uniqueness constraints to prevent concurrent double-booking.
 
-## Technology stack
+## Security
 
-- Node.js 24.x, Next.js 16.5.0, React 19 and TypeScript
-- Tailwind CSS, Radix UI, Framer Motion and Lucide icons
-- PostgreSQL 16 and `pg` connection pooling
-- `iron-session`, bcrypt password hashes and database-backed session revocation
-- `@google/genai`, Nodemailer, Leaflet/React Leaflet
-- PDF analysis and export utilities, including PDF.js, pdf-lib and jsPDF
-- ESLint and Node's test runner with synthetic fixtures and mocked providers
+- Encrypted HTTP-only session cookies
+- Secure cookies in production
+- Role-based access control (RBAC)
+- Resource ownership validation
+- CSRF protection
+- Database-backed session revocation
+- bcrypt password hashing
+- Rate limiting
+- Secure environment variable management
+- PDF validation and bounded AI requests
+- Read-only public demonstration
+- Synthetic demonstration data
 
-## Security and demo safeguards
+## Testing & Validation
 
-- Server-side authentication with encrypted HttpOnly session cookies; Secure cookies in production, SameSite restrictions, expiration and revocation.
-- Explicit patient/doctor/admin authorization, resource ownership checks, approved-doctor enforcement and exact-origin CSRF checks.
-- Shared PostgreSQL rate limits suitable for multiple serverless instances.
-- Hashed, expiring, single-use reset tokens with generic responses to reduce email enumeration.
-- Sensitive response-field filtering and server-only database, mail and Gemini configuration.
-- Verified TLS for cloud PostgreSQL, bounded pooling/timeouts and Vercel pool lifecycle handling.
-- Strict PDF size/type/signature checks; public demo accepts only the approved sample's exact hash.
-- Bounded AI retries and timeouts. Failed medical analysis returns an error rather than a successful or reassuring urgency result.
-- Public Vercel production requires `DEMO_MODE=true`; local workflow-test configuration is rejected on Vercel.
+The documented release validation includes:
 
-This is a graduation project, not a claim of clinical validation, regulatory compliance or production medical-system certification.
+- 73 automated tests
+- TypeScript type checking
+- ESLint validation
+- Production build verification with external services blocked
+- Authentication and authorization testing
+- Appointment transaction testing
+- Concurrent booking protection
+- Isolated staging verification
 
-## Repository layout
+In a previous isolated staging test, 20 concurrent booking attempts resulted in one successful reservation and 19 conflicts, preventing double-booking.
+
+Browser and device coverage remains partial.
+
+## Project Structure
 
 ```text
-app/                 Portal pages and API route handlers
-components/          Shared interface components
-context/ hooks/      Language, theme and browser-state handling
-lib/                 Database, security, scheduling, AI and demo policies
-migrations/          Security, reliability and demo migrations
-public/demo/         Approved synthetic laboratory PDF
-scripts/             Offline checks and guarded preparation tools
- tests/              Functional, security and deployment-preparation tests
- deployment/         Schema preparation, environment checklist and validation notes
+app/          Application pages and API routes
+components/   Reusable UI components
+context/      Application state and language context
+hooks/        Custom React hooks
+lib/          Database, authentication and business logic
+migrations/   Database migrations
+public/       Static assets and synthetic demo files
+screenshots/  Application screenshots
+scripts/      Development and validation scripts
+tests/        Automated tests
+deployment/   Deployment documentation
 ```
 
-## Local setup
+## Local Development
 
-1. Install Node.js 24.x and PostgreSQL 16, then run:
+### Prerequisites
 
-   ```sh
-   npm ci
-   ```
+- Node.js 24.x
+- PostgreSQL 16
+- npm
 
-2. Create a private environment file without overwriting one you already use:
+### Installation
 
-   ```sh
-   cp .env.example .env.local
-   ```
+```bash
+git clone https://github.com/joudkattaa/AI-Powered-Hospital-Management-System.git
 
-   On PowerShell, use `Copy-Item .env.example .env.local` only after confirming `.env.local` does not exist. All example values are placeholders. Never commit the private file.
+cd AI-Powered-Hospital-Management-System
 
-3. Provision a **new, isolated synthetic database**, never an existing patient database. Review the schema and migrations in this order:
+npm ci
+```
 
-   - `deployment/neon/000_base.sql`
-   - `migrations/001_security.sql`
-   - `migrations/002_reliability.sql`
-   - `migrations/003_demo.sql`
-   - `deployment/neon/004_compatibility.sql`
-   - `deployment/neon/005_synthetic_seed.sql`
-   - `deployment/neon/006_runtime_grants.sql` for the reviewed Neon runtime role
+Create a private `.env.local` file using `.env.example` as a reference. Do not overwrite an existing environment file.
 
-   These files are not a generic automatic upgrade. Some contain explicit database/project/branch guards. Review them for your own isolated target before execution. The schema-only reference contains DDL, not patient records. The seed requires private transaction-local password-hash parameters; do not execute it blindly with psql.
+Configure the required database, authentication, application, and demo environment variables.
 
-4. Configure database access using **one** approach:
+Use a new, isolated synthetic database. Review the database preparation files and migrations before executing them.
 
-   - Local PostgreSQL: leave `DATABASE_URL` empty and configure `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`.
-   - Neon: set `DATABASE_URL` to the pooled URL of a least-privilege runtime role. Keep direct owner URLs in separate private migration configuration.
+Start the development server after completing the database setup:
 
-5. Configure `APP_URL`, a random `SESSION_SECRET` of at least 32 characters, private `ADMIN_USERNAME`, bcrypt `ADMIN_PASSWORD_HASH` and an independent `CRON_SECRET`. For synthetic account preparation, `node scripts/neon/prepare-credentials.mjs` creates an ignored private credentials file and refuses to overwrite an existing one; it does not provision database records by itself.
+```bash
+npm run dev
+```
 
-6. For a public-style local demo, set `DEMO_MODE=true`, the imported synthetic `DEMO_PATIENT_ID`/`DEMO_DOCTOR_ID`, and `DEMO_PDF_HASH`. Obtain the sample hash with PowerShell:
+Open `http://localhost:3000`.
 
-   ```powershell
-   (Get-FileHash public/demo/synthetic-lab.pdf -Algorithm SHA256).Hash.ToLowerInvariant()
-   ```
+### Validation Commands
 
-7. Optional services: configure `GEMINI_API_KEY`, an available `GEMINI_MODEL` and optional fallback models for AI; configure the complete SMTP variable group for approved private email workflows. Missing AI configuration fails safely. Do not send paid AI requests or real emails without checking authorization, billing and quotas.
+Run the build separately from automated tests.
 
-8. Start local development:
-
-   ```sh
-   npm run dev
-   ```
-
-   Open http://localhost:3000. With demo mode enabled, use the one-click demo buttons. Private development credentials remain in ignored local configuration; no shared passwords are included in this repository.
-
-Existing Neon preparation scripts are pinned to the original project's reviewed target. They are reference tooling, not permission to connect to or modify that database. The port-3100 staging launcher additionally requires separately verified private branch configuration; it is not a substitute for the setup above.
-
-## Validation
-
-Run the build separately from tests: the build manages `.next`, which some tests use for temporary synthetic configuration.
-
-```sh
+```bash
 npm run check:build
 node --test tests/*.test.mjs
 npx eslint . --max-warnings 0
@@ -154,22 +229,36 @@ npx tsc --noEmit --incremental false
 npm run check:syntax
 ```
 
-`check:build` supplies synthetic service settings and blocks outbound database, SMTP and AI access. Automated tests use synthetic fixtures and mocked providers; they do not require private keys. Live staging scripts require explicit isolated configuration and must never be redirected to a production database.
+## Deployment
 
-Validation before release: 73 automated tests, project-wide lint, TypeScript and blocked-service production build. Prior isolated staging covered persistent sessions, role/ownership checks, password-reset capture, hospital approval, appointment transactions and 20 concurrent booking attempts producing one success and 19 conflicts. AI functionality was also manually verified by the project owner; free-tier billing is not inferred from that verification. See release validation evidence for the results of the current checkout.
+The application is deployed using Vercel and Neon PostgreSQL.
 
-## Deployment preparation
+For detailed deployment configuration, database preparation, environment variables, and security requirements, see the [Vercel Environment Checklist](deployment/VERCEL_ENVIRONMENT_CHECKLIST.md).
 
-See [the Vercel environment checklist](deployment/VERCEL_ENVIRONMENT_CHECKLIST.md). Production and preview scopes must use separate runtime credentials and appropriate database branches. Public production requires HTTPS `APP_URL`, protected demo mode and synthetic fixtures. No migration-owner URLs, private environments, captured mail, backups or workflow-test hooks belong in Vercel configuration.
+## Current Limitations
 
-`vercel.json` prepares Next.js builds, Frankfurt execution and bounded API duration. **Scheduled reminders are inactive**; the cron example is documentation only. Database preparation, repository publishing, deployment and schedule activation are separate reviewed actions.
+- The public demo is read-only and uses synthetic data.
+- AI generation, translation, and PDF analysis are disabled in the public demo.
+- Email services and scheduled reminders are inactive in the public demo.
+- Registration, password resets, and credential changes are disabled in public demo mode.
+- Browser and device verification is not exhaustive.
+- The application is an educational project and is not a clinically validated medical system.
 
-## Current limitations
+## Author
 
-- Synthetic demonstration only; no real patient data is distributed.
-- AI generation, translation and PDF analysis are disabled in the public demo. The interface remains visible and explains this limitation.
-- SMTP, registration, password resets, credential changes and scheduled reminders are disabled in the public demo.
-- Browser/device coverage is partial; deployment requires HTTPS cookie/CSRF smoke tests.
-- A role-based shared runtime database connection relies on server authorization; database credentials must remain server-only.
+**Joud Kattaa**
 
-The application source, layout, animations and existing workflows are preserved. No paid services are activated by this release.
+Computer Engineering Graduate  
+Istanbul Arel University
+
+Full-Stack Development | Artificial Intelligence Integration | UI/UX
+
+[GitHub Profile](https://github.com/joudkattaa)
+
+---
+
+<div align="center">
+
+Designed and developed as a Computer Engineering graduation project.
+
+</div>
